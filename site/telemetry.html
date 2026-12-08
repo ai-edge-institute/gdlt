@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run theater · Geo-Distributed LLM Training</title>
+<meta name="description" content="Replay recorded telemetry of GDLT training runs in your browser, and watch the two original WAN recordings.">
+<link rel="icon" href="assets/svg/brand.svg" type="image/svg+xml">
+<script>
+  try { var t = localStorage.getItem('gdlt-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/player.css">
+<link rel="preload" href="assets/font/gdlt-math.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/font/gdlt-math-bold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* page layout of the run theater (player styles live in player.css) */
+  .theater-wide { width: min(100% - 2 * var(--gutter), 1440px); margin-inline: auto; }
+  .theater-head { padding-block: 24px 4px; }
+  .theater-head h1 { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem); text-wrap: balance; }
+  .theater-head .lede { font-size: var(--fs-2); color: var(--text-soft); max-width: 96ch; }
+  .theater-head .back-link { color: inherit; text-decoration: none; }
+  .theater-head .back-link:hover { color: var(--text); text-decoration: underline; }
+  .keys { font-size: var(--fs-0); color: var(--text-soft); margin: 0 0 12px; }
+  @media (max-width: 700px) and (pointer: coarse) { .keys { display: none; } }
+  .keys kbd { font-size: .95em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--bg); }
+  #player { padding-block: 0 48px; border-top: 0; }
+  .recordings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .recording { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+  @media (min-width: 980px) { .recording { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); } }
+  .recording video { width: 100%; height: auto; display: block; border-radius: var(--radius); border: 1px solid var(--line); background: #0f1720; aspect-ratio: 16 / 9; object-fit: cover; }
+  .recording h3 { margin-bottom: .3em; }
+  .recording .facts { font-size: var(--fs-1); color: var(--text-soft); }
+  .nowrap { white-space: nowrap; }
+  .chapters { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); max-height: 470px; overflow-y: auto; }
+  .chapters li { border-bottom: 1px solid var(--line); }
+  .chapters button { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 8px; font-size: var(--fs-1); line-height: 1.4; cursor: pointer; color: var(--text); }
+  .chapters button:hover { background: var(--surface); }
+  .chapters li.is-current button { background: var(--surface-2); }
+  .chapters time { font-family: var(--font-mono); color: var(--text-soft); font-variant-numeric: tabular-nums; }
+  .about-list { margin: 0; padding-left: 1.2em; max-width: var(--measure); }
+  .about-list li + li { margin-top: .4em; }
+</style>
+<script src="edition.js"></script>
+<script src="assets/js/shell.js" defer></script>
+<script type="module" src="assets/js/player/page.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header has-crumb">
+  <div class="container">
+    <a class="brand" href="index.html">
+      <img class="brand-logo logo-light" src="assets/img/aiedge-nsf.png" width="440" height="120" alt="NSF AI-EDGE Institute">
+      <img class="brand-logo logo-dark" src="assets/img/aiedge-nsf-dark.png" width="440" height="120" alt="NSF AI-EDGE Institute">
+      <span class="brand-name">Geo-Distributed LLM Training</span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="index.html#why">Why</a>
+      <a href="index.html#system">How it works</a>
+      <a href="index.html#results">Results</a>
+      <span class="nav-crumb"><a href="index.html#telemetry">Telemetry</a><span class="nav-crumb-sep" aria-hidden="true">›</span><a href="telemetry.html" aria-current="page">Run theater</a></span>
+      <a href="index.html#code">Code</a>
+      <a href="index.html#road">Road ahead</a>
+      <a href="index.html#cite">Cite</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch theme">☀</button>
+  </div>
+</header>
+
+<main id="main">
+  <section id="player" class="section">
+    <div class="theater-wide theater-head">
+      <p class="eyebrow"><a class="back-link" href="index.html#telemetry">← Back to the project page</a></p>
+      <h1>Run theater</h1>
+      <p class="lede">Each run below is a real training session, replayed from the telemetry its clients and parameter server logged. Sites train locally and exchange updates with the server round by round; the panels track loss, round timing, traffic and GPU load.</p>
+      <p class="keys"><kbd>Space</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> previous/next event · <kbd>Home</kbd> <kbd>End</kbd> jump to start/end</p>
+    </div>
+    <div class="theater-wide">
+      <div id="theater" class="theater">
+        <noscript><p class="gp-error">The replay needs JavaScript. The recordings and the description of the data below work without it.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <section id="recordings" class="section">
+    <div class="theater-wide">
+      <p class="eyebrow">Original recordings</p>
+      <h2>Two WAN runs</h2>
+      <p>Screen recordings of the live dashboards. Pick a chapter.</p>
+      <div class="recordings">
+        <article class="recording" id="rec-pretrain">
+          <div>
+            <video id="video-pretrain" controls preload="none" playsinline poster="media/demo_pretrain_v2_poster.jpg" aria-describedby="rec-pretrain-facts">
+              <source src="media/demo_pretrain_v2.mp4" type="video/mp4">
+              <a href="media/demo_pretrain_v2.mp4">Download MP4 (8.8 MB)</a>
+            </video>
+          </div>
+          <div>
+            <h3>Pretraining across OSU and UT Austin&nbsp;·&nbsp;1:30</h3>
+            <p class="facts" id="rec-pretrain-facts">Llama 3 1B on OpenWebText: one client at OSU, one at UT Austin, two AWS r5.2xlarge parameter servers, updates quantized to 8 bits. A worker fails and the run recovers.</p>
+            <ol class="chapters" data-video="video-pretrain" aria-label="Chapters of the pretraining recording">
+              <li><button type="button" data-t="0"><time>0:00</time><span>Map</span></button></li>
+              <li><button type="button" data-t="3"><time>0:03</time><span>System setup</span></button></li>
+              <li><button type="button" data-t="8"><time>0:08</time><span>Parameter servers start</span></button></li>
+              <li><button type="button" data-t="18"><time>0:18</time><span>Workers at OSU and UT Austin start</span></button></li>
+              <li><button type="button" data-t="34"><time>0:34</time><span>Training dashboard</span></button></li>
+              <li><button type="button" data-t="40"><time>0:40</time><span>The OSU worker fails</span></button></li>
+              <li><button type="button" data-t="45"><time>0:45</time><span>Recovery and rejoin</span></button></li>
+              <li><button type="button" data-t="61"><time>1:01</time><span>Outcomes: samples from 20&nbsp;min to 40&nbsp;h</span></button></li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="recording" id="rec-finetune">
+          <div>
+            <video id="video-finetune" controls preload="none" playsinline poster="media/demo_finetune_v3_poster.jpg" aria-describedby="rec-finetune-facts">
+              <source src="media/demo_finetune_v3.mp4" type="video/mp4">
+              <a href="media/demo_finetune_v3.mp4">Download MP4 (10.5 MB)</a>
+            </video>
+          </div>
+          <div>
+            <h3>Fine-tuning across four campuses&nbsp;·&nbsp;5:14</h3>
+            <p class="facts" id="rec-finetune-facts">Clients at OSU, IIT Madras, UT Austin and <span class="nowrap">UW–Madison,</span> servers on AWS. Hybrid LoRA, split learning, RAVAN and zeroth-order fine-tuning of GPT-2 and OPT on SQuAD.</p>
+            <ol class="chapters" data-video="video-finetune" aria-label="Chapters of the fine-tuning recording">
+              <li><button type="button" data-t="0"><time>0:00</time><span>Map</span></button></li>
+              <li><button type="button" data-t="7"><time>0:07</time><span>System setup</span></button></li>
+              <li><button type="button" data-t="135"><time>2:15</time><span>Parameter server starts</span></button></li>
+              <li><button type="button" data-t="144"><time>2:24</time><span>Workers at four sites start</span></button></li>
+              <li><button type="button" data-t="153"><time>2:33</time><span>Hybrid LoRA, live</span></button></li>
+              <li><button type="button" data-t="228"><time>3:48</time><span>Split learning</span></button></li>
+              <li><button type="button" data-t="248"><time>4:08</time><span>RAVAN and zeroth-order</span></button></li>
+              <li><button type="button" data-t="269"><time>4:29</time><span>Outcomes: three questions</span></button></li>
+            </ol>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="about-data" class="section">
+    <div class="theater-wide">
+      <h2>About the data</h2>
+      <ul class="about-list">
+        <li>Every client and the parameter server write their metrics to InfluxDB; the contract is in the repo (<a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/docs/telemetry.md"><code>docs/telemetry.md</code></a>).</li>
+        <li><code>tools/export_run.py</code> turns one run into a small JSON file. Drop such a file on the player to view it.</li>
+        <li>Round phases are placed backwards from each sync report; packets show durations, not bytes.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>Democratizing LLM Training with the Edge · arXiv:2610.32215</span>
+    <a href="https://arxiv.org/abs/2610.32215">Paper</a>
+    <a href="https://github.com/ai-edge-institute/geo-distributed-llm-training">Code</a>
+    <span>Supported in part by NSF Grant 2112471 <a href="https://aiedge.osu.edu/">(AI-EDGE Institute)</a></span>
+  </div>
+</footer>
+</body>
+</html>

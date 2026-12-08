@@ -1,0 +1,99 @@
+/* SVG scene vocabulary shared by the hero, the protocol walkthrough and the micro scenes.
+   Every colour comes from tokens.css so both themes work; text in the scenes uses text tokens. */
+
+.scene { font-family: "GDLT Math Symbols", var(--font-sans); overflow: visible; }   /* Greek in Computer Modern (base.css) */
+.scene text { fill: var(--text); }
+.scene .t-sub { fill: var(--text-muted); }
+.scene .t-mono { font-family: var(--font-mono); }
+.scene .t-strong { font-weight: 700; }
+.scene .t-math { font-family: var(--font-math); }   /* the subscript digit of Θ₀ (walkthrough.js label()) */
+
+/* site cards */
+.scene .card-bg { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.scene .card-bg.is-master { stroke: var(--text-muted); }
+.scene .card-bar { fill: var(--site-color, var(--muted)); }
+.scene [data-site="osu"] { --site-color: var(--site-osu); }
+.scene [data-site="wisc"] { --site-color: var(--site-wisc); }
+.scene [data-site="utaustin"] { --site-color: var(--site-utaustin); }
+.scene [data-site="iit"] { --site-color: var(--site-iit); }
+.scene [data-site="generic"] { --site-color: var(--slate); }
+.scene .ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 4; }
+.scene .ring { fill: none; stroke: var(--site-color, var(--teal)); stroke-width: 4; stroke-linecap: round; }
+.scene .ring-wait { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.scene .card-fail { fill: var(--danger-soft); stroke: var(--danger); stroke-width: 2; }
+.scene .x-mark { stroke: var(--danger); stroke-width: 4; stroke-linecap: round; }
+.scene .model-glyph line { stroke: var(--text-muted); stroke-width: 1; }
+.scene .model-glyph circle { fill: var(--bg); stroke: var(--text); stroke-width: 1.4; }
+.scene .model-glyph.teal circle { stroke: var(--teal); }
+
+/* parameter server */
+.scene .ps-cloud { fill: var(--ps-fill); stroke: var(--ps-stroke); stroke-width: 2; }
+.scene .ps-box { fill: var(--bg); stroke: var(--ps-stroke); stroke-width: 1.2; }
+.scene .ps-fill { fill: var(--teal-soft); }
+.scene .badge-bg { fill: var(--bg); stroke: var(--ps-stroke); stroke-width: 1.2; }
+.scene .badge-bg.is-agg { fill: var(--orange-soft); stroke: var(--orange); }
+.scene .badge-bg.is-send { fill: var(--teal-soft); stroke: var(--teal); }
+.scene .badge-text { font-family: var(--font-mono); font-size: 12px; fill: var(--text); }
+.scene .timer-bg { fill: none; stroke: var(--line); stroke-width: 3; }
+.scene .timer { fill: none; stroke: var(--orange); stroke-width: 3; }
+
+/* links: outbound-only, client -> PS */
+.scene .link { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+.scene .link.is-hot { stroke: var(--text-soft); stroke-width: 2.2; }
+.scene .link-dash { stroke: var(--teal); stroke-width: 1.8; fill: none; stroke-dasharray: 6 5; }
+.scene .link-ctl { stroke: var(--muted); stroke-width: 1.4; fill: none; stroke-dasharray: 3 4; }
+.scene .arrowhead { fill: var(--muted); }
+.scene .arrowhead.hot { fill: var(--text-soft); }
+.scene .fw { stroke: var(--text-muted); stroke-width: .8; }
+.scene .fw-line { stroke: var(--text-muted); stroke-width: 1; }
+.scene .trail { stroke: var(--teal); stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; fill: none; }
+.scene .allreduce { stroke: var(--ps-stroke); stroke-width: 2; fill: none; }
+.scene .allreduce.is-hot { stroke: var(--orange); stroke-width: 3; }
+.scene .relaunch { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
+.scene .step-num circle { fill: var(--bg); stroke: var(--text); stroke-width: 1.4; }
+.scene .step-num text { font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+
+/* packets */
+.scene .pkt rect { rx: 4px; }
+.scene .pkt-d rect { fill: var(--orange); }
+.scene .pkt-t rect { fill: var(--teal); }
+.scene .pkt-d text, .scene .pkt-t text { fill: #fff; font-weight: 700; font-size: 12px; text-anchor: middle; dominant-baseline: central; }
+.scene .pkt-c rect { fill: var(--bg); stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 2; }
+.scene .pkt-c text { fill: var(--text-muted); font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.scene .pkt-s rect { fill: var(--surface-2); stroke: var(--text-muted); stroke-width: 1.2; }
+.scene .pkt-s text { fill: var(--text-muted); font-weight: 700; font-size: 12px; text-anchor: middle; dominant-baseline: central; text-decoration: line-through; }
+.scene .pkt .qtag { font-family: var(--font-mono); font-size: 9px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+.scene .tick { stroke: var(--teal); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.scene .tick-c { fill: var(--bg); stroke: var(--muted); stroke-width: 1.2; }
+
+/* dimming of inactive actors */
+.scene .actor { transition: opacity var(--dur) var(--ease); }
+.scene .actor.dim { opacity: var(--dim); }
+.scene .is-hidden { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .scene .actor { transition: none; } }
+
+/* micro scenes */
+.scene .gpu-bg { fill: var(--surface-2); }
+.scene .gpu-fill { fill: var(--teal); }
+.scene .gpu-fill.alt { fill: var(--sand); }
+.scene .gpu-fill.alt2 { fill: var(--violet); }
+
+.scene .barrier { stroke: var(--text); stroke-width: 2; stroke-dasharray: 4 3; }
+.scene .spark-osu { stroke: var(--site-osu); stroke-width: 2; fill: none; stroke-linejoin: round; }
+.scene .spark-wisc { stroke: var(--site-wisc); stroke-width: 2; fill: none; stroke-linejoin: round; }
+.scene .spark-axis { stroke: var(--line); stroke-width: 1; }
+.scene .spark-ref { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.scene .wall { stroke: var(--text-muted); stroke-width: 1; }
+.scene .in-arrow { stroke: var(--danger); stroke-width: 2; fill: none; stroke-dasharray: 5 3; }
+.scene .out-stream { stroke: var(--teal); stroke-width: 2.4; fill: none; }
+
+/* scene controls overlay */
+.scene-ctl { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+.scene-ctl .icon-btn { width: 30px; height: 30px; font-size: 12px; background: var(--bg); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--fs-0); color: var(--text-soft); align-items: center; }
+.legend .k { display: inline-flex; align-items: center; gap: 6px; }
+.legend .sw { display: inline-grid; place-items: center; width: 18px; height: 16px; border-radius: 4px; font-family: "GDLT Math Symbols", var(--font-sans); font-size: 10px; font-weight: 700; color: #fff; }
+.legend .sw.d { background: var(--orange); }
+.legend .sw.t { background: var(--teal); }
+.legend .sw.c { background: var(--bg); border: 1.2px dashed var(--muted); color: var(--text-muted); }
+.legend .sw.l { width: 22px; height: 0; border-top: 2px dashed var(--teal); border-radius: 0; }

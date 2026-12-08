@@ -1,0 +1,91 @@
+{
+ "schema": "gdlt-runs-index/1",
+ "generated_at": "2026-10-26T18:30:21+00:00",
+ "runs": [
+  {
+   "name": "p7_e6_pretrain_3site_r2_20261024",
+   "file": "runs/p7_e6_pretrain_3site_r2_20261024.json",
+   "label": "GPT-2 124M pretraining, 3 sites",
+   "task": "pretrain",
+   "method": "none",
+   "sites": [
+    "osu",
+    "utaustin",
+    "wisc"
+   ],
+   "rounds": 3,
+   "max_step": 719,
+   "duration_ms": 262654,
+   "recorded_at": "2026-10-24T07:19:15Z",
+   "points": 22282,
+   "default": true
+  },
+  {
+   "name": "p7_e8a_lora_qa_2site_20261021",
+   "file": "runs/p7_e8a_lora_qa_2site_20261021.json",
+   "label": "LoRA (FedIT) QA fine-tuning, 2 sites",
+   "task": "finetune",
+   "method": "lora",
+   "sites": [
+    "osu",
+    "wisc"
+   ],
+   "rounds": 2,
+   "max_step": 199,
+   "duration_ms": 106209,
+   "recorded_at": "2026-10-23T21:44:23Z",
+   "points": 4244,
+   "default": false
+  },
+  {
+   "name": "p5_e8c_hybrid_qa_2site_20261009",
+   "file": "runs/p5_e8c_hybrid_qa_2site_20261009.json",
+   "label": "Hybrid LoRA QA fine-tuning, 2 sites",
+   "task": "finetune",
+   "method": "hybrid_lora",
+   "sites": [
+    "osu",
+    "wisc"
+   ],
+   "rounds": 2,
+   "max_step": 199,
+   "duration_ms": 120670,
+   "recorded_at": "2026-10-09T15:57:54Z",
+   "points": 5115,
+   "default": false
+  },
+  {
+   "name": "p5_e8b_ravan_qa_2site_20261010",
+   "file": "runs/p5_e8b_ravan_qa_2site_20261010.json",
+   "label": "RAVAN QA fine-tuning, 2 sites",
+   "task": "finetune",
+   "method": "ravan",
+   "sites": [
+    "osu",
+    "wisc"
+   ],
+   "rounds": 2,
+   "max_step": 199,
+   "duration_ms": 190862,
+   "recorded_at": "2026-10-10T21:32:18Z",
+   "points": 5265,
+   "default": false
+  },
+  {
+   "name": "p5_e7_comp_1site_20261009",
+   "file": "runs/p5_e7_comp_1site_20261009.json",
+   "label": "Pretraining with payload compression",
+   "task": "pretrain",
+   "method": "none",
+   "sites": [
+    "osu"
+   ],
+   "rounds": 2,
+   "max_step": 191,
+   "duration_ms": 72008,
+   "recorded_at": "2026-10-09T14:38:43Z",
+   "points": 2507,
+   "default": false
+  }
+ ]
+}

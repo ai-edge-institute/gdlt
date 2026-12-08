@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geo-Distributed LLM Training · Democratizing LLM Training with the Edge</title>
+<meta name="description" content="Project page of the position paper “Democratizing LLM Training with the Edge: Challenges, Systems, and the Road Ahead” and its code, GDLT: one cloud-hosted parameter server, heterogeneous GPUs at universities, outbound gRPC only.">
+<link rel="icon" href="assets/svg/brand.svg" type="image/svg+xml">
+<script>
+  try { var t = localStorage.getItem('gdlt-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/scenes.css">
+<link rel="preload" href="assets/font/gdlt-math.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/font/gdlt-math-bold.woff2" as="font" type="font/woff2" crossorigin>
+<script src="edition.js"></script>
+<script src="assets/js/shell.js" defer></script>
+<script type="module" src="assets/js/index.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">
+      <img class="brand-logo logo-light" src="assets/img/aiedge-nsf.png" width="440" height="120" alt="NSF AI-EDGE Institute">
+      <img class="brand-logo logo-dark" src="assets/img/aiedge-nsf-dark.png" width="440" height="120" alt="NSF AI-EDGE Institute">
+      <span class="brand-name">Geo-Distributed LLM Training</span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="index.html#why">Why</a>
+      <a href="index.html#system">How it works</a>
+      <a href="index.html#results">Results</a>
+      <a href="index.html#telemetry">Telemetry</a>
+      <a href="index.html#code">Code</a>
+      <a href="index.html#road">Road ahead</a>
+      <a href="index.html#cite">Cite</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch theme">☀</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================================================ HERO -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="container hero-grid">
+    <div>
+      <h1 id="hero-title">Democratizing LLM Training with the Edge</h1>
+      <p class="tagline">Train LLMs anywhere and everywhere.</p>
+      <p class="thesis">A unified system for collaborative LLM pretraining and fine-tuning across geographically distributed, heterogeneous GPU clusters, overcoming the barriers of conventional centralized training.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://arxiv.org/abs/2610.32215"><svg class="btn-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"/></svg>Paper</a>
+        <a class="btn" href="https://github.com/ai-edge-institute/geo-distributed-llm-training"><svg class="btn-icon gh" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>Code</a>
+        <a class="btn" href="telemetry.html"><svg class="btn-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 2.5v11l9-5.5z"/></svg>Watch a run</a>
+      </div>
+      <p class="hero-meta"><span>30 authors</span><span>8 institutions</span><a href="https://aiedge.osu.edu/">NSF AI-EDGE Institute</a></p>
+    </div>
+    <figure class="hero-figure">
+      <p class="fig-title">System Demonstration</p>
+      <div class="scene-frame">
+<svg class="scene hero-scene" id="hero-svg" viewBox="0 -8 600 418" role="img" aria-labelledby="hero-svg-title hero-svg-desc">
+<title id="hero-svg-title">One parameter server, four sites</title>
+<desc id="hero-svg-desc">A parameter server on an AWS instance above four university sites. Each site trains locally, sends its delta up an outbound link, the server averages the deltas and sends the new global model back; a failed site rejoins by fetching the latest model.</desc>
+<defs>
+    <pattern id="h-fw" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="4" height="4" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="4" stroke="var(--text-muted)" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="h-wait" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="5" height="5" fill="var(--surface)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--text-muted)" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="h-brick" width="16" height="10" patternUnits="userSpaceOnUse">
+      <rect width="16" height="10" fill="var(--orange-soft)"/>
+      <path d="M0 0.5H16M0 5.5H16M4 0.5V5.5M12 5.5V10" stroke="var(--text-muted)" stroke-width=".8" fill="none"/>
+    </pattern>
+    <marker id="h-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" class="arrowhead"/>
+    </marker>
+    <marker id="h-ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="var(--teal)"/>
+    </marker>
+  </defs>
+<g class="actor" id="h-ps"><path class="ps-cloud" d="M202 160 H398 A26 26 0 0 0 424 134 V73 A27.8 27.8 0 0 0 386.8 40 A56.5 56.5 0 0 0 287.6 22 A35.3 35.3 0 0 0 230.6 49 A35.7 35.7 0 0 0 176 82 V134 A26 26 0 0 0 202 160 Z"/>
+<text x="300.0" y="72" text-anchor="middle" class="t-sub" font-size="12">parameter server · AWS r5.2xlarge</text>
+<rect class="ps-box" x="202" y="84" width="108" height="40" rx="6"/><rect class="ps-fill" id="h-ps-glow" x="203" y="85" width="106" height="38" rx="5" opacity="0"/><text x="256" y="109" text-anchor="middle" font-size="14" class="t-strong" id="h-theta">Θ (v0)</text>
+<rect class="ps-box" x="318" y="84" width="80" height="40" rx="6"/><text x="358" y="109" text-anchor="middle" font-size="12">optimizer</text>
+<rect class="badge-bg" id="h-badge-bg" x="220" y="132" width="160" height="22" rx="11"/><text class="badge-text" id="h-badge" x="300" y="147" text-anchor="middle">Round 1 · 0/4</text></g>
+<g id="h-links"><path class="link" id="h-l-osu" d="M60 234 L216 162" marker-end="url(#h-ah)"/><rect class="fw" fill="url(#h-fw)" x="62.6" y="224.9" width="26" height="7" rx="1.5" transform="rotate(64 75.6 228.4)"/><path class="link" id="h-l-wisc" d="M220 304 L272 162" marker-end="url(#h-ah)"/><rect class="fw" fill="url(#h-fw)" x="212.2" y="287.9" width="26" height="7" rx="1.5" transform="rotate(19.6 225.2 291.4)"/><path class="link" id="h-l-utaustin" d="M380 304 L328 162" marker-end="url(#h-ah)"/><rect class="fw" fill="url(#h-fw)" x="361.8" y="287.9" width="26" height="7" rx="1.5" transform="rotate(-19.6 374.8 291.4)"/><path class="link" id="h-l-iit" d="M540 234 L384 162" marker-end="url(#h-ah)"/><rect class="fw" fill="url(#h-fw)" x="511.4" y="224.9" width="26" height="7" rx="1.5" transform="rotate(-64 524.4 228.4)"/></g>
+<g id="h-rejoins"><path class="link-dash" id="h-r-osu" d="M216 162 Q92 204 30 234" marker-end="url(#h-ahd)" opacity="0"/><path class="link-dash" id="h-r-wisc" d="M272 162 Q200 239 190 304" marker-end="url(#h-ahd)" opacity="0"/><path class="link-dash" id="h-r-utaustin" d="M328 162 Q400 239 410 304" marker-end="url(#h-ahd)" opacity="0"/><path class="link-dash" id="h-r-iit" d="M384 162 Q508 204 570 234" marker-end="url(#h-ahd)" opacity="0"/></g>
+<g class="actor site-card" id="h-c-osu" data-site="osu"><rect class="card-bg" x="8" y="236" width="104" height="78" rx="8"/><rect class="card-fail" id="h-fail-osu" x="8" y="236" width="104" height="78" rx="8" opacity="0"/><rect class="card-bar" x="8" y="244" width="5" height="62" rx="2"/><text x="22" y="260" font-size="14" class="t-strong">OSU</text><text x="22" y="278" font-size="12" class="t-sub">1× H100</text><text x="22" y="300" font-size="11.5" id="h-st-osu">training</text><circle class="ring-bg" cx="92" cy="296" r="11"/><circle class="ring" id="h-ring-osu" cx="92" cy="296" r="11" stroke-dasharray="69.1" stroke-dashoffset="24.2" transform="rotate(-90 92 296)"/><g id="h-x-osu" opacity="0"><line class="x-mark" x1="85" y1="289" x2="99" y2="303"/><line class="x-mark" x1="99" y1="289" x2="85" y2="303"/></g></g>
+<g class="actor site-card" id="h-c-wisc" data-site="wisc"><rect class="card-bg" x="168" y="306" width="104" height="78" rx="8"/><rect class="card-fail" id="h-fail-wisc" x="168" y="306" width="104" height="78" rx="8" opacity="0"/><rect class="card-bar" x="168" y="314" width="5" height="62" rx="2"/><text x="182" y="330" font-size="14" class="t-strong">UW–Madison</text><text x="182" y="348" font-size="12" class="t-sub">1× A100</text><text x="182" y="370" font-size="11.5" id="h-st-wisc">training</text><circle class="ring-bg" cx="252" cy="366" r="11"/><circle class="ring" id="h-ring-wisc" cx="252" cy="366" r="11" stroke-dasharray="69.1" stroke-dashoffset="24.2" transform="rotate(-90 252 366)"/><g id="h-x-wisc" opacity="0"><line class="x-mark" x1="245" y1="359" x2="259" y2="373"/><line class="x-mark" x1="259" y1="359" x2="245" y2="373"/></g></g>
+<g class="actor site-card" id="h-c-utaustin" data-site="utaustin"><rect class="card-bg" x="328" y="306" width="104" height="78" rx="8"/><rect class="card-fail" id="h-fail-utaustin" x="328" y="306" width="104" height="78" rx="8" opacity="0"/><rect class="card-bar" x="328" y="314" width="5" height="62" rx="2"/><text x="342" y="330" font-size="14" class="t-strong">UT Austin</text><text x="342" y="348" font-size="12" class="t-sub">1× H100</text><text x="342" y="370" font-size="11.5" id="h-st-utaustin">training</text><circle class="ring-bg" cx="412" cy="366" r="11"/><circle class="ring" id="h-ring-utaustin" cx="412" cy="366" r="11" stroke-dasharray="69.1" stroke-dashoffset="24.2" transform="rotate(-90 412 366)"/><g id="h-x-utaustin" opacity="0"><line class="x-mark" x1="405" y1="359" x2="419" y2="373"/><line class="x-mark" x1="419" y1="359" x2="405" y2="373"/></g></g>
+<g class="actor site-card" id="h-c-iit" data-site="iit"><rect class="card-bg" x="488" y="236" width="104" height="78" rx="8"/><rect class="card-fail" id="h-fail-iit" x="488" y="236" width="104" height="78" rx="8" opacity="0"/><rect class="card-bar" x="488" y="244" width="5" height="62" rx="2"/><text x="502" y="260" font-size="14" class="t-strong">IIT Madras</text><text x="502" y="278" font-size="12" class="t-sub">1× V100</text><text x="502" y="300" font-size="11.5" id="h-st-iit">training</text><circle class="ring-bg" cx="572" cy="296" r="11"/><circle class="ring" id="h-ring-iit" cx="572" cy="296" r="11" stroke-dasharray="69.1" stroke-dashoffset="24.2" transform="rotate(-90 572 296)"/><g id="h-x-iit" opacity="0"><line class="x-mark" x1="565" y1="289" x2="579" y2="303"/><line class="x-mark" x1="579" y1="289" x2="565" y2="303"/></g></g>
+<g id="h-packets"><g class="pkt pkt-d" id="h-d-osu" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Δ</text></g><g class="pkt pkt-t" id="h-t-osu" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Θ</text></g><g class="pkt pkt-d" id="h-d-wisc" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Δ</text></g><g class="pkt pkt-t" id="h-t-wisc" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Θ</text></g><g class="pkt pkt-d" id="h-d-utaustin" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Δ</text></g><g class="pkt pkt-t" id="h-t-utaustin" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Θ</text></g><g class="pkt pkt-d" id="h-d-iit" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Δ</text></g><g class="pkt pkt-t" id="h-t-iit" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Θ</text></g></g>
+</svg>
+        <div class="scene-ctl"><button class="icon-btn" type="button" id="hero-pause" aria-pressed="false" aria-label="Pause the animation" hidden><svg class="ico-pause" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><svg class="ico-play" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 2.5v11l8.5-5.5z"/></svg></button></div>
+      </div>
+      <figcaption>
+        <span class="legend">
+          <span class="k"><span class="sw d">Δ</span>delta up</span>
+          <span class="k"><span class="sw t">Θ</span>model down</span>
+          <span class="k"><span class="sw l"></span>a site drops and rejoins</span>
+        </span>
+        <span class="fig-note">Illustrative visualization of heterogeneous clients performing local training, exchanging model updates, and recovering from interruptions.</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ WHY -->
+<section class="section band" id="why" aria-labelledby="why-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Why</p>
+      <h2 id="why-title">The GPUs are out there. They just don’t work together yet.</h2>
+      <p>Modern LLM training requires enormous computational resources, limiting participation to a small number of well-resourced organizations. Meanwhile, universities, research laboratories, and smaller institutions possess valuable data and underutilized computing resources.</p>
+      <p>Bringing these resources together introduces three fundamental systems challenges.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card challenge" id="c1">
+        <h3>Mismatched GPUs</h3>
+        <figure class="micro" data-micro="c1">
+<svg class="scene" id="m1-svg" viewBox="0 0 320 170" role="img" aria-labelledby="m1-t">
+<title id="m1-t">Three GPUs finish a step at different speeds. With a synchronous barrier the fast ones wait (hatched); decoupled, they keep training.</title>
+<defs>
+    <pattern id="m1-fw" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="4" height="4" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="4" stroke="var(--text-muted)" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="m1-wait" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="5" height="5" fill="var(--surface)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--text-muted)" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="m1-brick" width="16" height="10" patternUnits="userSpaceOnUse">
+      <rect width="16" height="10" fill="var(--orange-soft)"/>
+      <path d="M0 0.5H16M0 5.5H16M4 0.5V5.5M12 5.5V10" stroke="var(--text-muted)" stroke-width=".8" fill="none"/>
+    </pattern>
+    <marker id="m1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" class="arrowhead"/>
+    </marker>
+    <marker id="m1-ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="var(--teal)"/>
+    </marker>
+  </defs>
+<text x="8" y="18" font-size="12" class="t-strong" id="m1-mode">synchronous: wait at the barrier</text>
+<text x="8" y="46" font-size="11.5">A100 · BF16</text>
+<rect class="gpu-bg" x="8" y="52" width="250" height="14" rx="3"/>
+<rect class="wait" fill="url(#m1-wait)" id="m1-w0" x="8" y="52" width="0" height="14" rx="3"/>
+<rect class="gpu-fill " id="m1-g0" x="8" y="52" width="0" height="14" rx="3"/>
+<text x="266" y="64" font-size="11" class="t-sub t-mono" id="m1-n0">0</text>
+<text x="8" y="88" font-size="11.5">RTX 4090 · 24 GB</text>
+<rect class="gpu-bg" x="8" y="94" width="250" height="14" rx="3"/>
+<rect class="wait" fill="url(#m1-wait)" id="m1-w1" x="8" y="94" width="0" height="14" rx="3"/>
+<rect class="gpu-fill alt" id="m1-g1" x="8" y="94" width="0" height="14" rx="3"/>
+<text x="266" y="106" font-size="11" class="t-sub t-mono" id="m1-n1">0</text>
+<text x="8" y="130" font-size="11.5">V100 · 32 GB</text>
+<rect class="gpu-bg" x="8" y="136" width="250" height="14" rx="3"/>
+<rect class="wait" fill="url(#m1-wait)" id="m1-w2" x="8" y="136" width="0" height="14" rx="3"/>
+<rect class="gpu-fill alt2" id="m1-g2" x="8" y="136" width="0" height="14" rx="3"/>
+<text x="266" y="148" font-size="11" class="t-sub t-mono" id="m1-n2">0</text>
+<line class="barrier" id="m1-bar" x1="233" y1="46" x2="233" y2="162"/>
+</svg>
+        </figure>
+        <p>V100s, 4090s and A100s finish a step at different times. Lockstep training waits for the slowest.</p>
+      </article>
+      <article class="card challenge" id="c2">
+        <h3>Unreliable links</h3>
+        <figure class="micro" data-micro="c2">
+<svg class="scene" id="m2-svg" viewBox="0 0 320 170" role="img" aria-labelledby="m2-t">
+<title id="m2-t">Two links to the cloud: OSU steady near 10 seconds, UW–Madison slow and jittery, with a latency sketch after the paper's Figure 6.</title>
+<defs>
+    <pattern id="m2-fw" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="4" height="4" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="4" stroke="var(--text-muted)" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="m2-wait" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="5" height="5" fill="var(--surface)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--text-muted)" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="m2-brick" width="16" height="10" patternUnits="userSpaceOnUse">
+      <rect width="16" height="10" fill="var(--orange-soft)"/>
+      <path d="M0 0.5H16M0 5.5H16M4 0.5V5.5M12 5.5V10" stroke="var(--text-muted)" stroke-width=".8" fill="none"/>
+    </pattern>
+    <marker id="m2-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" class="arrowhead"/>
+    </marker>
+    <marker id="m2-ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="var(--teal)"/>
+    </marker>
+  </defs>
+<text x="10" y="18" font-size="11.5" class="t-strong">OSU</text>
+<path class="link" id="m2-l0" d="M60 14 H190" marker-end="url(#m2-ah)"/>
+<text x="10" y="48" font-size="11.5" class="t-strong">UW–Madison</text>
+<path class="link" id="m2-l1" d="M106 44 H190" marker-end="url(#m2-ah)"/>
+<path class="ps-cloud" d="M222 56 H240 A26 26 0 0 0 266 30 V24.7 A8.9 8.9 0 0 0 255.5 12.8 A16.1 16.1 0 0 0 227.5 6.3 A10.5 10.5 0 0 0 211.4 16 A10.9 10.9 0 0 0 196 27.9 V30 A26 26 0 0 0 222 56 Z"/>
+<text x="231" y="44" text-anchor="middle" font-size="10" class="t-sub">AWS</text>
+<g class="pkt pkt-d" id="m2-p00" transform="translate(-100 -100)" opacity="0"><rect x="-8" y="-6.5" width="16" height="13" rx="4"/><text>Δ</text></g>
+<g class="pkt pkt-d" id="m2-p10" transform="translate(-100 -100)" opacity="0"><rect x="-8" y="-6.5" width="16" height="13" rx="4"/><text>Δ</text></g>
+<g class="pkt pkt-d" id="m2-p01" transform="translate(-100 -100)" opacity="0"><rect x="-8" y="-6.5" width="16" height="13" rx="4"/><text>Δ</text></g>
+<g class="pkt pkt-d" id="m2-p11" transform="translate(-100 -100)" opacity="0"><rect x="-8" y="-6.5" width="16" height="13" rx="4"/><text>Δ</text></g>
+<g class="pkt pkt-d" id="m2-p02" transform="translate(-100 -100)" opacity="0"><rect x="-8" y="-6.5" width="16" height="13" rx="4"/><text>Δ</text></g>
+<g class="pkt pkt-d" id="m2-p12" transform="translate(-100 -100)" opacity="0"><rect x="-8" y="-6.5" width="16" height="13" rx="4"/><text>Δ</text></g>
+<text x="10" y="84" font-size="10.5" class="t-sub">OSU</text>
+<line class="spark-axis" x1="44" y1="96" x2="278" y2="96"/>
+<path class="spark-osu" d="M44 87.6 L53.4 85.2 L62.7 84 L72.1 84.6 L81.4 85.2 L90.8 85 L100.2 84.5 L109.5 84.7 L118.9 84.2 L128.2 84 L137.6 84.5 L147 85.2 L156.3 85.7 L165.7 85.4 L175 85 L184.4 84.7 L193.8 84.5 L203.1 84.2 L212.5 84.5 L221.8 84.7 L231.2 84.2 L240.6 84 L249.9 83.8 L259.3 83.5 L268.6 83.3 L278 83.3"/>
+<text x="284" y="88" font-size="10" class="t-sub">10 s</text>
+<text x="10" y="116" font-size="10.5" class="t-sub">UW</text>
+<line class="spark-axis" x1="44" y1="160" x2="278" y2="160"/>
+<line class="spark-ref" x1="44" y1="132" x2="278" y2="132"/>
+<text x="284" y="135" font-size="10" class="t-sub">2 min</text>
+<path class="spark-wisc" d="M44 133.9 L50.5 127.3 L57 125.9 L63.5 129.2 L70 135.3 L76.5 134.8 L83 129.7 L89.5 131.5 L96 130.6 L102.5 126.4 L109 130.1 L115.5 134.3 L122 132.9 L128.5 122.7 L135 114.7 L141.5 111 L148 115.2 L154.5 116.6 L161 120.8 L167.5 122.7 L174 118.9 L180.5 124.5 L187 127.3 L193.5 128.7 L200 120.8 L206.5 122.2 L213 127.3 L219.5 132 L226 124.1 L232.5 132.5 L239 138.5 L245.5 135.7 L252 129.2 L258.5 125 L265 133.9 L271.5 136.2 L278 125.9"/>
+</svg>
+        </figure>
+        <p>Cross-campus latency jitters from ten seconds to minutes, and transfers break mid-flight.</p>
+      </article>
+      <article class="card challenge" id="c3">
+        <h3>Firewalls and NAT</h3>
+        <figure class="micro" data-micro="c3">
+<svg class="scene" id="m3-svg" viewBox="0 0 320 170" role="img" aria-labelledby="m3-t">
+<title id="m3-t">A campus firewall: unsolicited inbound connections bounce off; the outbound gRPC stream opened by the client passes.</title>
+<defs>
+    <pattern id="m3-fw" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="4" height="4" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="4" stroke="var(--text-muted)" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="m3-wait" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="5" height="5" fill="var(--surface)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--text-muted)" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="m3-brick" width="16" height="10" patternUnits="userSpaceOnUse">
+      <rect width="16" height="10" fill="var(--orange-soft)"/>
+      <path d="M0 0.5H16M0 5.5H16M4 0.5V5.5M12 5.5V10" stroke="var(--text-muted)" stroke-width=".8" fill="none"/>
+    </pattern>
+    <marker id="m3-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" class="arrowhead"/>
+    </marker>
+    <marker id="m3-ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="var(--teal)"/>
+    </marker>
+  </defs>
+<rect class="card-bg" x="10" y="44" width="92" height="84" rx="8"/><text x="56" y="70" text-anchor="middle" font-size="12" class="t-strong">client</text><text x="56" y="88" text-anchor="middle" font-size="10" class="t-sub">campus GPUs</text><text x="56" y="118" text-anchor="middle" font-size="10" class="t-sub">behind NAT</text>
+<rect class="wall" fill="url(#m3-brick)" x="132" y="20" width="16" height="127" rx="2"/>
+<text x="140" y="161" text-anchor="middle" font-size="10" class="t-sub">firewall</text>
+<path class="ps-cloud" d="M252 120 H286 A26 26 0 0 0 312 94 V79.4 A11.2 11.2 0 0 0 299.1 64 A19.8 19.8 0 0 0 264.7 55.6 A13.1 13.1 0 0 0 244.9 68.2 A13.7 13.7 0 0 0 226 83.6 V94 A26 26 0 0 0 252 120 Z"/>
+<text x="269" y="104" text-anchor="middle" font-size="11" class="t-strong">AWS</text>
+<path class="out-stream" id="m3-out" d="M102 74 H226" marker-end="url(#m3-ah)"/>
+<text x="190" y="61" font-size="10" class="t-mono" text-anchor="middle">gRPC :port</text>
+<path class="in-arrow" id="m3-in" d="M300 133 C250 143 190 139 152 131"/>
+<text x="230" y="160" font-size="10" class="t-sub" text-anchor="middle">inbound: blocked</text>
+<g class="pkt pkt-c" id="m3-pin" transform="translate(-100 -100)" opacity="0"><rect x="-9" y="-7" width="18" height="14" rx="4"/><text>✕</text></g>
+<g class="pkt pkt-t" id="m3-pout0" transform="translate(-100 -100)" opacity="0"><rect x="-8" y="-6.5" width="16" height="13" rx="4"/><text>Θ</text></g>
+<g class="pkt pkt-d" id="m3-pout1" transform="translate(-100 -100)" opacity="0"><rect x="-8" y="-6.5" width="16" height="13" rx="4"/><text>Δ</text></g>
+</svg>
+        </figure>
+        <p>Campus clusters refuse inbound connections. Joining a run must not need a VPN or port forwarding.</p>
+      </article>
+    </div>
+    <div class="keyq" role="note">
+      <p class="keyq-label">The key question</p>
+      <p>Can LLM training be spread across a network, so that it happens anywhere and everywhere?</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SYSTEM -->
+<section class="section" id="system" aria-labelledby="system-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2 id="system-title">One server in the cloud. Clients call out, never in.</h2>
+      <p class="section-sub">One Infrastructure, Multiple Training Paradigms</p>
+      <p>A parameter server in the cloud holds the global model. Each site trains it on local data and sends back only what changed; the server averages these updates into the next global model. Pretraining and fine-tuning share this loop and differ only in which parameters are exchanged.</p>
+    </div>
+
+    <div class="paradigms" id="paradigms" data-mode="pretrain">
+      <div class="arch">
+        <div class="arch-l2">
+          <p class="eyebrow arch-label">Level 2 · Application paradigms</p>
+          <div class="arch-cards" role="radiogroup" aria-label="Training method" id="paradigm-switch">
+            <div class="arch-card arch-pre">
+              <p class="arch-title">Pretraining</p>
+              <div class="arch-opts">
+                <button class="opt" type="button" role="radio" aria-checked="true" data-mode="pretrain" tabindex="0">Full-model training</button>
+              </div>
+              <p class="arch-note">GPT-2 Medium · Llama-3 1B</p>
+            </div>
+            <div class="arch-card arch-ft">
+              <p class="arch-title">Fine-tuning</p>
+              <div class="arch-opts">
+                <button class="opt" type="button" role="radio" aria-checked="false" data-mode="lora" tabindex="-1">LoRA</button>
+                <button class="opt" type="button" role="radio" aria-checked="false" data-mode="hybrid" tabindex="-1">Hybrid LoRA</button>
+                <button class="opt" type="button" role="radio" aria-checked="false" data-mode="ravan" tabindex="-1">RAVAN</button>
+                <button class="opt" type="button" role="radio" aria-checked="false" data-mode="zo" tabindex="-1">Zeroth-order</button>
+                <button class="opt" type="button" role="radio" aria-checked="false" data-mode="fsl" tabindex="-1">FSL-SAGE</button>
+              </div>
+              <p class="arch-note">GPT-2 Medium on SQuAD</p>
+            </div>
+          </div>
+        </div>
+        <div class="xs" id="paradigm-exchange" aria-live="polite" aria-atomic="true">
+          <div class="xs-what">
+            <div class="xs-alt" data-mode-only="pretrain"><p class="xs-name">Pretraining</p><p class="xs-sent">All model parameters are trained and synchronized.</p></div>
+            <div class="xs-alt" data-mode-only="lora"><p class="xs-name">LoRA</p><p class="xs-sent">Only the low-rank adapter matrices are trained and synchronized; the base model stays frozen.</p></div>
+            <div class="xs-alt" data-mode-only="hybrid"><p class="xs-name">Hybrid LoRA</p><p class="xs-sent">Clients update the shared base model together, and each keeps private LoRA adapters that never leave the site.</p></div>
+            <div class="xs-alt" data-mode-only="ravan"><p class="xs-name">RAVAN</p><p class="xs-sent">A multi-headed variant of LoRA: only small trainable heads are trained and synchronized; everything else is frozen and shared once at the start.</p></div>
+            <div class="xs-alt" data-mode-only="zo"><p class="xs-name">Zeroth-order</p><p class="xs-sent">Clients estimate the gradient along a random direction drawn from a shared seed, so no gradient tensors cross the network.</p></div>
+            <div class="xs-alt" data-mode-only="fsl"><p class="xs-name">FSL-SAGE</p><p class="xs-sent">Federated split learning, for clients that cannot hold the full model. The model is split between client and server, and a separate split-learning server works alongside the aggregation server.</p></div>
+          </div>
+          <div class="xs-cell xs-up">
+            <p class="xs-label"><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 13.25V2.75M2.75 5 5 2.75 7.25 5M11 2.75v10.5M8.75 11 11 13.25 13.25 11"/></svg>Exchanged with the server</p>
+            <p class="xs-val" data-mode-only="pretrain">Full-model updates</p>
+            <p class="xs-val" data-mode-only="lora">LoRA matrices A and B</p>
+            <p class="xs-val" data-mode-only="hybrid">Base-model updates</p>
+            <p class="xs-val" data-mode-only="ravan">The trainable heads</p>
+            <p class="xs-val" data-mode-only="zo">A random seed and one scalar per client</p>
+            <p class="xs-val" data-mode-only="fsl">Client-side model updates and split-learning signals</p>
+          </div>
+          <div class="xs-cell xs-lock">
+            <p class="xs-label"><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="7" width="9.5" height="6.75" rx="1.5"/><path d="M5.5 7V5.25a2.5 2.5 0 0 1 5 0V7"/></svg>Stays at the site</p>
+            <p class="xs-val" data-mode-only="pretrain">Training data and optimizer state</p>
+            <p class="xs-val" data-mode-only="lora">Training data</p>
+            <p class="xs-val" data-mode-only="hybrid">Private LoRA adapters and training data</p>
+            <p class="xs-val" data-mode-only="ravan">Training data</p>
+            <p class="xs-val" data-mode-only="zo">Training data</p>
+            <p class="xs-val" data-mode-only="fsl">Raw training data</p>
+          </div>
+        </div>
+        <div class="arch-l1">
+          <p class="eyebrow arch-label">Level 1 · Unified system infrastructure</p>
+          <ul class="arch-tiles">
+            <li><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.25" y="2.25" width="11.5" height="4.75" rx="1.5"/><rect x="2.25" y="9" width="11.5" height="4.75" rx="1.5"/><path d="M5 4.625h.01M5 11.375h.01"/></svg><b>Parameter servers</b> <span>aggregate in the cloud, one or several</span></li>
+            <li><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="4" r="2"/><path d="M5.5 10.5l5-5"/></svg><b>gRPC communication</b> <span>outbound only, through campus firewalls</span></li>
+            <li><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.25 8h11.5M8 1.75v3.75M5.75 3.5 8 5.75l2.25-2.25M8 14.25V10.5M5.75 12.5 8 10.25l2.25 2.25"/></svg><b>Network compression</b> <span>quantization and Huffman coding</span></li>
+            <li><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 1.75l5.25 2v3.9c0 3.05-2.2 5.35-5.25 6.6-3.05-1.25-5.25-3.55-5.25-6.6v-3.9z"/><path d="m5.6 8.1 1.65 1.65 3.15-3.3"/></svg><b>Fault tolerance</b> <span>a failed client rejoins in about ten seconds</span></li>
+          </ul>
+        </div>
+      </div>
+      <details class="algo-details" id="algorithm">
+        <summary>View the unified training algorithm</summary>
+        <figure class="algo">
+          <div class="algo-wrap"><pre aria-label="Algorithm 1, the meta-algorithm both paradigms share"><span class="ln hl" id="al-1">PS initializes <math><msup><mi>𝜽</mi><mi>𝙿𝚂</mi></msup><mo>←</mo><msub><mi>𝜽</mi><mn>0</mn></msub></math> and extracts the trainable part <math><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup><mo>≔</mo><mrow><mi>𝝓</mi><mrow><mo stretchy="false">(</mo><msup><mi>𝜽</mi><mi>𝙿𝚂</mi></msup><mo stretchy="false">)</mo></mrow></mrow></math><span class="why" data-mode-only="pretrain">pretraining: <math><mi>𝝓</mi><mo>=</mo><mi>𝜽</mi></math></span><span class="why" data-mode-only="lora">LoRA: the adapter matrices</span><span class="why" data-mode-only="hybrid">Hybrid LoRA: the base model</span><span class="why" data-mode-only="ravan">RAVAN: the heads</span><span class="why" data-mode-only="zo">zeroth-order: a seed and a scalar</span><span class="why" data-mode-only="fsl">FSL-SAGE departs from this loop</span></span><span class="ln"><b>repeat</b></span><span class="ln" data-in="1">PS sends <math><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup></math> to every client</span><span class="ln" data-in="1">each client, in parallel:</span><span class="ln" data-in="2">train <math><msup><mi>𝝓</mi><mi>c</mi></msup></math> locally for <math><mi>H</mi></math> steps or <math><mi>T</mi></math> seconds</span><span class="ln hl" id="al-6" data-in="2">send <math><msup><mi>𝜹</mi><mi>c</mi></msup><mo>≔</mo><msup><mi>𝝓</mi><mi>c</mi></msup><mo>−</mo><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup></math> to the PS</span><span class="ln" data-in="2"><b>if interrupted:</b> fetch <math><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup></math> from the PS and continue</span><span class="ln" data-in="1">PS updates <math><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup><mo>←</mo><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup><mo>+</mo><mi>η</mi><mo>⋅</mo><mi>mean</mi><mrow><mo stretchy="false">(</mo><msup><mi>𝜹</mi><mi>c</mi></msup><mo stretchy="false">)</mo></mrow></math> and checkpoints <math><msup><mi>𝜽</mi><mi>𝙿𝚂</mi></msup><mo>=</mo><mrow><mi>𝜽</mi><mrow><mo stretchy="false">(</mo><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup><mo stretchy="false">)</mo></mrow></mrow></math></span><span class="ln"><b>until</b> done</span></pre></div>
+          <figcaption>Algorithm 1 of the paper. A training method changes only the highlighted lines: they choose the trainable part.</figcaption>
+        </figure>
+      </details>
+    </div>
+
+    <h3 class="sub-h">The protocol, step by step</h3>
+    <p class="sub-lead">Six steps, after Figure 1 of the paper. Press play, or step through.</p>
+    <div class="walk" id="walk">
+      <div class="walk-stage">
+        <div class="scene-frame">
+<svg class="scene walk-scene" id="walk-svg" viewBox="0 -8 760 548" role="img" aria-labelledby="walk-svg-title walk-svg-desc">
+<title id="walk-svg-title">Protocol walkthrough (paper Figure 1)</title>
+<desc id="walk-svg-desc">Client 1, the master client, top left; Clients 2 to 4 bottom left; the parameter server in the cloud top right with the global model and the optimizer; Client 5, which fails and is restored, bottom right. Every link is opened by the client.</desc>
+<defs>
+    <pattern id="w-fw" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="4" height="4" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="4" stroke="var(--text-muted)" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="w-wait" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="5" height="5" fill="var(--surface)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--text-muted)" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="w-brick" width="16" height="10" patternUnits="userSpaceOnUse">
+      <rect width="16" height="10" fill="var(--orange-soft)"/>
+      <path d="M0 0.5H16M0 5.5H16M4 0.5V5.5M12 5.5V10" stroke="var(--text-muted)" stroke-width=".8" fill="none"/>
+    </pattern>
+    <marker id="w-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" class="arrowhead"/>
+    </marker>
+    <marker id="w-ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="var(--teal)"/>
+    </marker>
+    <marker id="w-ahk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker>
+  </defs>
+<g class="actor" id="w-ps2" data-actor="ps2" visibility="hidden"><path class="allreduce" id="w-ar" d="M563 268 V222" marker-start="url(#w-ah)" marker-end="url(#w-ah)"/><path class="ps-cloud" d="M526 346 H600 A26 26 0 0 0 626 320 V297.3 A14.8 14.8 0 0 0 607.1 278.8 A28.8 28.8 0 0 0 556.7 268.7 A18.3 18.3 0 0 0 527.7 283.8 A18.7 18.7 0 0 0 500 302.3 V320 A26 26 0 0 0 526 346 Z"/><text x="563.0" y="312" text-anchor="middle" font-size="12" class="t-strong">PS rank 1</text><text x="563.0" y="330" text-anchor="middle" font-size="11" class="t-sub">its own clients</text><text x="570" y="244" font-size="11" class="t-sub" id="w-ar-label">gloo all-reduce</text></g>
+<g id="w-links"><path class="link actor" data-actor="p-up" id="w-p-up" d="M238 104 H430" marker-end="url(#w-ah)"/><path class="link actor" data-actor="p-c1" id="w-p-c1" d="M238 160 H430" marker-end="url(#w-ah)"/><rect class="fw" fill="url(#w-fw)" x="237" y="100.5" width="26" height="7" rx="1.5" transform="rotate(90 250 104)"/><rect class="fw" fill="url(#w-fw)" x="237" y="156.5" width="26" height="7" rx="1.5" transform="rotate(90 250 160)"/><path class="link actor" data-actor="p-c2" id="w-p-c2" d="M82 398 L466 220" marker-end="url(#w-ah)"/><rect class="fw" fill="url(#w-fw)" x="92" y="385.6" width="26" height="7" rx="1.5" transform="rotate(64.6 105 389.1)"/><path class="link actor" data-actor="p-c3" id="w-p-c3" d="M228 398 L494 220" marker-end="url(#w-ah)"/><rect class="fw" fill="url(#w-fw)" x="231" y="385.6" width="26" height="7" rx="1.5" transform="rotate(55.6 244 389.1)"/><path class="link actor" data-actor="p-c4" id="w-p-c4" d="M374 398 L522 220" marker-end="url(#w-ah)"/><rect class="fw" fill="url(#w-fw)" x="369.9" y="385.6" width="26" height="7" rx="1.5" transform="rotate(39.1 382.9 389.1)"/><path class="link actor" data-actor="p-c5" id="w-p-c5" d="M660 398 V220" marker-end="url(#w-ah)"/><rect class="fw" fill="url(#w-fw)" x="647" y="384.5" width="26" height="7" rx="1.5" transform="rotate(0 660 388)"/><path class="link-dash actor" data-actor="p-r5" id="w-p-r5" d="M730 220 Q758 300 718 398" marker-end="url(#w-ahd)"/><path class="trail" id="w-trail" d="M238 104 H430" opacity="0"/></g>
+<g class="actor" id="w-ps" data-actor="ps"><path class="ps-cloud" d="M458 218 H718 A26 26 0 0 0 744 192 V96.2 A36.8 36.8 0 0 0 697.2 50 A71.3 71.3 0 0 0 572.4 24.8 A45.4 45.4 0 0 0 500.6 62.6 A46.3 46.3 0 0 0 432 108.8 V192 A26 26 0 0 0 458 218 Z"/><text x="588.0" y="86" text-anchor="middle" font-size="13" class="t-sub">parameter server · AWS EC2</text><rect class="ps-box" x="454" y="100" width="146" height="62" rx="7"/><rect class="ps-fill" id="w-ps-fill" x="455" y="101" width="144" height="60" rx="6" opacity="0"/><text x="527" y="124" text-anchor="middle" font-size="12" class="t-sub">model parameters</text><text x="527" y="148" text-anchor="middle" font-size="16" class="t-strong" id="w-theta">Θ (v0)</text><rect class="ps-box" x="608" y="100" width="120" height="62" rx="7"/><text x="668" y="124" text-anchor="middle" font-size="11" class="t-sub">gradient optimizer</text><text x="668" y="148" text-anchor="middle" font-size="14" id="w-opt">SGD · lr 1</text><rect class="badge-bg" id="w-phase-bg" x="488" y="174" width="200" height="26" rx="13"/><text class="badge-text" id="w-phase" x="588" y="191.5" text-anchor="middle">RECEIVING</text><g id="w-timer" opacity="0"><circle class="timer-bg" cx="718" cy="187" r="10"/><circle class="timer" id="w-timer-arc" cx="718" cy="187" r="10" stroke-dasharray="62.8" stroke-dashoffset="62.8" transform="rotate(-90 718 187)"/></g></g>
+<g class="actor" id="w-c1" data-actor="c1" data-site="generic"><rect class="card-bg is-master" x="16" y="56" width="220" height="132" rx="9"/><rect class="card-fail" id="w-fail-c1" x="16" y="56" width="220" height="132" rx="9" opacity="0"/><text x="30" y="80" font-size="15" class="t-strong" id="w-title-c1">Client 1</text><text x="30" y="98" font-size="12" class="t-sub" id="w-sub-c1">master · worker 0</text><g class="model-glyph " id="w-mg-c1"><line x1="32" y1="118" x2="49" y2="115"/><line x1="32" y1="118" x2="49" y2="124"/><line x1="32" y1="118" x2="49" y2="133"/><line x1="32" y1="118" x2="49" y2="142"/><line x1="32" y1="127" x2="49" y2="115"/><line x1="32" y1="127" x2="49" y2="124"/><line x1="32" y1="127" x2="49" y2="133"/><line x1="32" y1="127" x2="49" y2="142"/><line x1="32" y1="136" x2="49" y2="115"/><line x1="32" y1="136" x2="49" y2="124"/><line x1="32" y1="136" x2="49" y2="133"/><line x1="32" y1="136" x2="49" y2="142"/><line x1="49" y1="115" x2="66" y2="122"/><line x1="49" y1="115" x2="66" y2="132"/><line x1="49" y1="124" x2="66" y2="122"/><line x1="49" y1="124" x2="66" y2="132"/><line x1="49" y1="133" x2="66" y2="122"/><line x1="49" y1="133" x2="66" y2="132"/><line x1="49" y1="142" x2="66" y2="122"/><line x1="49" y1="142" x2="66" y2="132"/><circle cx="32" cy="118" r="3"/><circle cx="32" cy="127" r="3"/><circle cx="32" cy="136" r="3"/><circle cx="49" cy="115" r="3"/><circle cx="49" cy="124" r="3"/><circle cx="49" cy="133" r="3"/><circle cx="49" cy="142" r="3"/><circle cx="66" cy="122" r="3"/><circle cx="66" cy="132" r="3"/></g><circle class="ring-bg" cx="212" cy="82" r="13"/><circle class="ring" id="w-ring-c1" cx="212" cy="82" r="13" stroke-dasharray="81.7" stroke-dashoffset="28.6" transform="rotate(-90 212 82)"/><text x="30" y="176" font-size="12" id="w-st-c1"> </text><g id="w-x-c1" opacity="0"><line class="x-mark" x1="104.0" y1="108" x2="148.0" y2="152"/><line class="x-mark" x1="148.0" y1="108" x2="104.0" y2="152"/></g></g>
+<g class="actor" id="w-c2" data-actor="c2" data-site="generic"><rect class="card-bg" x="16" y="400" width="132" height="128" rx="9"/><rect class="card-fail" id="w-fail-c2" x="16" y="400" width="132" height="128" rx="9" opacity="0"/><text x="30" y="424" font-size="15" class="t-strong" id="w-title-c2">Client 2</text><text x="30" y="442" font-size="12" class="t-sub" id="w-sub-c2">worker</text><g class="model-glyph " id="w-mg-c2"><line x1="32" y1="462" x2="49" y2="459"/><line x1="32" y1="462" x2="49" y2="468"/><line x1="32" y1="462" x2="49" y2="477"/><line x1="32" y1="462" x2="49" y2="486"/><line x1="32" y1="471" x2="49" y2="459"/><line x1="32" y1="471" x2="49" y2="468"/><line x1="32" y1="471" x2="49" y2="477"/><line x1="32" y1="471" x2="49" y2="486"/><line x1="32" y1="480" x2="49" y2="459"/><line x1="32" y1="480" x2="49" y2="468"/><line x1="32" y1="480" x2="49" y2="477"/><line x1="32" y1="480" x2="49" y2="486"/><line x1="49" y1="459" x2="66" y2="466"/><line x1="49" y1="459" x2="66" y2="476"/><line x1="49" y1="468" x2="66" y2="466"/><line x1="49" y1="468" x2="66" y2="476"/><line x1="49" y1="477" x2="66" y2="466"/><line x1="49" y1="477" x2="66" y2="476"/><line x1="49" y1="486" x2="66" y2="466"/><line x1="49" y1="486" x2="66" y2="476"/><circle cx="32" cy="462" r="3"/><circle cx="32" cy="471" r="3"/><circle cx="32" cy="480" r="3"/><circle cx="49" cy="459" r="3"/><circle cx="49" cy="468" r="3"/><circle cx="49" cy="477" r="3"/><circle cx="49" cy="486" r="3"/><circle cx="66" cy="466" r="3"/><circle cx="66" cy="476" r="3"/></g><circle class="ring-bg" cx="124" cy="426" r="13"/><circle class="ring" id="w-ring-c2" cx="124" cy="426" r="13" stroke-dasharray="81.7" stroke-dashoffset="28.6" transform="rotate(-90 124 426)"/><text x="30" y="516" font-size="12" id="w-st-c2"> </text><g id="w-x-c2" opacity="0"><line class="x-mark" x1="60.0" y1="452" x2="104.0" y2="496"/><line class="x-mark" x1="104.0" y1="452" x2="60.0" y2="496"/></g></g>
+<g class="actor" id="w-c3" data-actor="c3" data-site="generic"><rect class="card-bg" x="162" y="400" width="132" height="128" rx="9"/><rect class="card-fail" id="w-fail-c3" x="162" y="400" width="132" height="128" rx="9" opacity="0"/><text x="176" y="424" font-size="15" class="t-strong" id="w-title-c3">Client 3</text><text x="176" y="442" font-size="12" class="t-sub" id="w-sub-c3">worker</text><g class="model-glyph " id="w-mg-c3"><line x1="178" y1="462" x2="195" y2="459"/><line x1="178" y1="462" x2="195" y2="468"/><line x1="178" y1="462" x2="195" y2="477"/><line x1="178" y1="462" x2="195" y2="486"/><line x1="178" y1="471" x2="195" y2="459"/><line x1="178" y1="471" x2="195" y2="468"/><line x1="178" y1="471" x2="195" y2="477"/><line x1="178" y1="471" x2="195" y2="486"/><line x1="178" y1="480" x2="195" y2="459"/><line x1="178" y1="480" x2="195" y2="468"/><line x1="178" y1="480" x2="195" y2="477"/><line x1="178" y1="480" x2="195" y2="486"/><line x1="195" y1="459" x2="212" y2="466"/><line x1="195" y1="459" x2="212" y2="476"/><line x1="195" y1="468" x2="212" y2="466"/><line x1="195" y1="468" x2="212" y2="476"/><line x1="195" y1="477" x2="212" y2="466"/><line x1="195" y1="477" x2="212" y2="476"/><line x1="195" y1="486" x2="212" y2="466"/><line x1="195" y1="486" x2="212" y2="476"/><circle cx="178" cy="462" r="3"/><circle cx="178" cy="471" r="3"/><circle cx="178" cy="480" r="3"/><circle cx="195" cy="459" r="3"/><circle cx="195" cy="468" r="3"/><circle cx="195" cy="477" r="3"/><circle cx="195" cy="486" r="3"/><circle cx="212" cy="466" r="3"/><circle cx="212" cy="476" r="3"/></g><circle class="ring-bg" cx="270" cy="426" r="13"/><circle class="ring" id="w-ring-c3" cx="270" cy="426" r="13" stroke-dasharray="81.7" stroke-dashoffset="28.6" transform="rotate(-90 270 426)"/><text x="176" y="516" font-size="12" id="w-st-c3"> </text><g id="w-x-c3" opacity="0"><line class="x-mark" x1="206.0" y1="452" x2="250.0" y2="496"/><line class="x-mark" x1="250.0" y1="452" x2="206.0" y2="496"/></g></g>
+<g class="actor" id="w-c4" data-actor="c4" data-site="generic"><rect class="card-bg" x="308" y="400" width="132" height="128" rx="9"/><rect class="card-fail" id="w-fail-c4" x="308" y="400" width="132" height="128" rx="9" opacity="0"/><text x="322" y="424" font-size="15" class="t-strong" id="w-title-c4">Client 4</text><text x="322" y="442" font-size="12" class="t-sub" id="w-sub-c4">worker</text><g class="model-glyph " id="w-mg-c4"><line x1="324" y1="462" x2="341" y2="459"/><line x1="324" y1="462" x2="341" y2="468"/><line x1="324" y1="462" x2="341" y2="477"/><line x1="324" y1="462" x2="341" y2="486"/><line x1="324" y1="471" x2="341" y2="459"/><line x1="324" y1="471" x2="341" y2="468"/><line x1="324" y1="471" x2="341" y2="477"/><line x1="324" y1="471" x2="341" y2="486"/><line x1="324" y1="480" x2="341" y2="459"/><line x1="324" y1="480" x2="341" y2="468"/><line x1="324" y1="480" x2="341" y2="477"/><line x1="324" y1="480" x2="341" y2="486"/><line x1="341" y1="459" x2="358" y2="466"/><line x1="341" y1="459" x2="358" y2="476"/><line x1="341" y1="468" x2="358" y2="466"/><line x1="341" y1="468" x2="358" y2="476"/><line x1="341" y1="477" x2="358" y2="466"/><line x1="341" y1="477" x2="358" y2="476"/><line x1="341" y1="486" x2="358" y2="466"/><line x1="341" y1="486" x2="358" y2="476"/><circle cx="324" cy="462" r="3"/><circle cx="324" cy="471" r="3"/><circle cx="324" cy="480" r="3"/><circle cx="341" cy="459" r="3"/><circle cx="341" cy="468" r="3"/><circle cx="341" cy="477" r="3"/><circle cx="341" cy="486" r="3"/><circle cx="358" cy="466" r="3"/><circle cx="358" cy="476" r="3"/></g><circle class="ring-bg" cx="416" cy="426" r="13"/><circle class="ring" id="w-ring-c4" cx="416" cy="426" r="13" stroke-dasharray="81.7" stroke-dashoffset="28.6" transform="rotate(-90 416 426)"/><text x="322" y="516" font-size="12" id="w-st-c4"> </text><g id="w-x-c4" opacity="0"><line class="x-mark" x1="352.0" y1="452" x2="396.0" y2="496"/><line class="x-mark" x1="396.0" y1="452" x2="352.0" y2="496"/></g></g>
+<g class="actor" id="w-c5" data-actor="c5" data-site="generic"><rect class="card-bg" x="532" y="400" width="210" height="128" rx="9"/><rect class="card-fail" id="w-fail-c5" x="532" y="400" width="210" height="128" rx="9" opacity="0"/><text x="546" y="424" font-size="15" class="t-strong" id="w-title-c5">Client 5</text><text x="546" y="442" font-size="12" class="t-sub" id="w-sub-c5">worker</text><g class="model-glyph " id="w-mg-c5"><line x1="548" y1="462" x2="565" y2="459"/><line x1="548" y1="462" x2="565" y2="468"/><line x1="548" y1="462" x2="565" y2="477"/><line x1="548" y1="462" x2="565" y2="486"/><line x1="548" y1="471" x2="565" y2="459"/><line x1="548" y1="471" x2="565" y2="468"/><line x1="548" y1="471" x2="565" y2="477"/><line x1="548" y1="471" x2="565" y2="486"/><line x1="548" y1="480" x2="565" y2="459"/><line x1="548" y1="480" x2="565" y2="468"/><line x1="548" y1="480" x2="565" y2="477"/><line x1="548" y1="480" x2="565" y2="486"/><line x1="565" y1="459" x2="582" y2="466"/><line x1="565" y1="459" x2="582" y2="476"/><line x1="565" y1="468" x2="582" y2="466"/><line x1="565" y1="468" x2="582" y2="476"/><line x1="565" y1="477" x2="582" y2="466"/><line x1="565" y1="477" x2="582" y2="476"/><line x1="565" y1="486" x2="582" y2="466"/><line x1="565" y1="486" x2="582" y2="476"/><circle cx="548" cy="462" r="3"/><circle cx="548" cy="471" r="3"/><circle cx="548" cy="480" r="3"/><circle cx="565" cy="459" r="3"/><circle cx="565" cy="468" r="3"/><circle cx="565" cy="477" r="3"/><circle cx="565" cy="486" r="3"/><circle cx="582" cy="466" r="3"/><circle cx="582" cy="476" r="3"/></g><circle class="ring-bg" cx="718" cy="426" r="13"/><circle class="ring" id="w-ring-c5" cx="718" cy="426" r="13" stroke-dasharray="81.7" stroke-dashoffset="28.6" transform="rotate(-90 718 426)"/><text x="546" y="516" font-size="12" id="w-st-c5"> </text><g id="w-x-c5" opacity="0"><line class="x-mark" x1="615.0" y1="452" x2="659.0" y2="496"/><line class="x-mark" x1="659.0" y1="452" x2="615.0" y2="496"/></g></g>
+<path class="relaunch" id="w-relaunch" d="M562 392 C572 322 682 322 692 386" marker-end="url(#w-ahk)" opacity="0" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+<text id="w-relaunch-label" x="556" y="340" font-size="12" class="t-mono" text-anchor="end" opacity="0">--restore_from_failure</text>
+<g class="step-num actor" id="w-sn1" data-actor="sn1"><circle cx="30" cy="216" r="11"/><text x="30" y="216.5">1</text></g>
+<g class="step-num actor" id="w-sn2" data-actor="sn2"><circle cx="334" cy="88" r="11"/><text x="334" y="88.5">2</text></g>
+<g class="step-num actor" id="w-sn3" data-actor="sn3"><circle cx="300" cy="300" r="11"/><text x="300" y="300.5">3</text></g>
+<g class="step-num actor" id="w-sn4" data-actor="sn4"><circle cx="334" cy="178" r="11"/><text x="334" y="178.5">4</text></g>
+<g class="step-num actor" id="w-sn5" data-actor="sn5"><circle cx="512" cy="380" r="11"/><text x="512" y="380.5">5</text></g>
+<g class="step-num actor" id="w-sn6" data-actor="sn6"><circle cx="722" cy="262" r="11"/><text x="722" y="262.5">6</text></g>
+<g id="w-packets"><g class="pkt pkt-d" id="w-d-c1" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Δ</text><text class="qtag" y="-13" visibility="hidden">u8</text></g><g class="pkt pkt-t" id="w-t-c1" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Θ</text><text class="qtag" y="-13" visibility="hidden">u8</text></g><g class="pkt pkt-c" id="w-k-c1" transform="translate(-100 -100)" opacity="0"><rect x="-10" y="-8" width="20" height="16" rx="4"/><text>✓</text></g><g class="pkt pkt-d" id="w-d-c2" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Δ</text><text class="qtag" y="-13" visibility="hidden">u8</text></g><g class="pkt pkt-t" id="w-t-c2" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Θ</text><text class="qtag" y="-13" visibility="hidden">u8</text></g><g class="pkt pkt-c" id="w-k-c2" transform="translate(-100 -100)" opacity="0"><rect x="-10" y="-8" width="20" height="16" rx="4"/><text>✓</text></g><g class="pkt pkt-d" id="w-d-c3" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Δ</text><text class="qtag" y="-13" visibility="hidden">u8</text></g><g class="pkt pkt-t" id="w-t-c3" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Θ</text><text class="qtag" y="-13" visibility="hidden">u8</text></g><g class="pkt pkt-c" id="w-k-c3" transform="translate(-100 -100)" opacity="0"><rect x="-10" y="-8" width="20" height="16" rx="4"/><text>✓</text></g><g class="pkt pkt-d" id="w-d-c4" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Δ</text><text class="qtag" y="-13" visibility="hidden">u8</text></g><g class="pkt pkt-t" id="w-t-c4" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Θ</text><text class="qtag" y="-13" visibility="hidden">u8</text></g><g class="pkt pkt-c" id="w-k-c4" transform="translate(-100 -100)" opacity="0"><rect x="-10" y="-8" width="20" height="16" rx="4"/><text>✓</text></g><g class="pkt pkt-d" id="w-d-c5" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Δ</text><text class="qtag" y="-13" visibility="hidden">u8</text></g><g class="pkt pkt-t" id="w-t-c5" transform="translate(-100 -100)" opacity="0"><rect x="-11" y="-9" width="22" height="18" rx="4"/><text>Θ</text><text class="qtag" y="-13" visibility="hidden">u8</text></g><g class="pkt pkt-c" id="w-k-c5" transform="translate(-100 -100)" opacity="0"><rect x="-10" y="-8" width="20" height="16" rx="4"/><text>✓</text></g><g class="pkt pkt-c" id="w-neg" transform="translate(-100 -100)" opacity="0"><rect x="-10" y="-8" width="20" height="16" rx="4"/><text>?</text></g><g class="pkt pkt-t" id="w-ch0" transform="translate(-100 -100)" opacity="0"><rect x="-5" y="-5" width="10" height="10" rx="4"/><text></text></g><g class="pkt pkt-t" id="w-ch1" transform="translate(-100 -100)" opacity="0"><rect x="-5" y="-5" width="10" height="10" rx="4"/><text></text></g><g class="pkt pkt-t" id="w-ch2" transform="translate(-100 -100)" opacity="0"><rect x="-5" y="-5" width="10" height="10" rx="4"/><text></text></g><g class="pkt pkt-t" id="w-ch3" transform="translate(-100 -100)" opacity="0"><rect x="-5" y="-5" width="10" height="10" rx="4"/><text></text></g><g class="pkt pkt-t" id="w-ch4" transform="translate(-100 -100)" opacity="0"><rect x="-5" y="-5" width="10" height="10" rx="4"/><text></text></g><g class="pkt pkt-t" id="w-ch5" transform="translate(-100 -100)" opacity="0"><rect x="-5" y="-5" width="10" height="10" rx="4"/><text></text></g><g class="pkt pkt-t" id="w-ch6" transform="translate(-100 -100)" opacity="0"><rect x="-5" y="-5" width="10" height="10" rx="4"/><text></text></g><g class="pkt pkt-t" id="w-ch7" transform="translate(-100 -100)" opacity="0"><rect x="-5" y="-5" width="10" height="10" rx="4"/><text></text></g></g>
+</svg>
+        </div>
+        <p class="scroll-hint">scrolls sideways →</p>
+        <div class="stepper" id="walk-stepper">
+          <p class="legend" aria-hidden="true">
+            <span class="k"><span class="sw d">Δ</span>delta up</span>
+            <span class="k"><span class="sw t">Θ</span>model down</span>
+            <span class="k"><span class="sw c">✓</span>control call</span>
+            <span class="k"><span class="sw l"></span>restore path</span>
+          </p>
+          <button class="icon-btn" type="button" id="walk-prev" aria-label="Previous step"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 3h2v10H3zM13 3v10L6 8z"/></svg></button>
+          <button class="icon-btn" type="button" id="walk-play" aria-pressed="false" aria-label="Pause auto-advance"><svg class="ico-pause" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><svg class="ico-play" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 2.5v11l8.5-5.5z"/></svg></button>
+          <button class="icon-btn" type="button" id="walk-next" aria-label="Next step"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11 3h2v10h-2zM3 3v10l7-5z"/></svg></button>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="walk-progress"></span></div>
+        <div class="walk-conditions" role="group" aria-labelledby="walk-cond-title">
+          <p class="eyebrow" id="walk-cond-title">Explore different system conditions</p>
+          <div class="cond">
+            <label class="switch"><input type="checkbox" id="walk-straggler"><span>Introduce a slow client</span></label>
+            <p>A slow GPU would make every site wait. The server aggregates whoever has reported by a timeout; the late client picks up the current model.</p>
+          </div>
+          <div class="cond">
+            <label class="switch"><input type="checkbox" id="walk-multips"><span>Enable multiple parameter servers</span></label>
+            <p>One server becomes a bottleneck as sites spread out. Clients sync with a nearby server, and the servers average with each other.</p>
+          </div>
+          <div class="cond">
+            <label class="switch"><input type="checkbox" id="walk-quant"><span>Enable communication compression</span></label>
+            <p>Updates are large and campus links are slow. Quantizing to 8 bits, then Huffman coding, cuts the bytes on the wire to a quarter or less.</p>
+          </div>
+        </div>
+        <p class="visually-hidden" id="walk-hint" aria-live="polite"></p>
+      </div>
+
+      <div class="walk-panel">
+        <ol class="walk-steps" id="walk-steps" role="tablist" aria-label="Protocol steps" aria-orientation="vertical">
+          <li id="walk-step-1" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-1" aria-controls="walk-svg" aria-selected="true" tabindex="0">
+              <span class="n">1</span><span class="t">Initialize</span>
+              <span class="s">The master client builds the starting model <math><msub><mi mathvariant="normal">Θ</mi><mn>0</mn></msub></math>.</span>
+              <span class="chips"><span class="rpc ctl">NegotiateInitialUpload</span></span>
+            </button>
+          </li>
+          <li id="walk-step-2" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-2" aria-controls="walk-svg" aria-selected="false" tabindex="-1">
+              <span class="n">2</span><span class="t">Upload</span>
+              <span class="s">It streams <math><msub><mi mathvariant="normal">Θ</mi><mn>0</mn></msub></math> to the parameter server, 64 KiB at a time.</span>
+              <span class="chips"><span class="rpc down">ReceiveInitialModel</span></span>
+            </button>
+          </li>
+          <li id="walk-step-3" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-3" aria-controls="walk-svg" aria-selected="false" tabindex="-1">
+              <span class="n">3</span><span class="t">Distribute</span>
+              <span class="s">The server hands <math><msub><mi mathvariant="normal">Θ</mi><mn>0</mn></msub></math> to every other client. Everyone starts identical.</span>
+              <span class="chips"><span class="rpc down">SendInitialModel</span></span>
+            </button>
+          </li>
+          <li id="walk-step-4" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-4" aria-controls="walk-svg" aria-selected="false" tabindex="-1">
+              <span class="n">4</span><span class="t">Synchronize</span>
+              <span class="s">Clients train for a while, push their deltas <math><mi mathvariant="normal">Δ</mi></math> and pull the averaged model back. Faster GPUs simply fit in more steps.</span>
+              <span class="chips"><span class="rpc up">ReceiveGradients</span><span class="rpc down">SendUpdatedParameters</span></span>
+            </button>
+          </li>
+          <li id="walk-step-5" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-5" aria-controls="walk-svg" aria-selected="false" tabindex="-1">
+              <span class="n">5</span><span class="t">Fail</span>
+              <span class="s">A client is preempted or crashes. The others keep training.</span>
+              <span class="chips"><span class="rpc">--restore_from_failure</span></span>
+            </button>
+          </li>
+          <li id="walk-step-6" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-6" aria-controls="walk-svg" aria-selected="false" tabindex="-1">
+              <span class="n">6</span><span class="t">Rejoin</span>
+              <span class="s">The relaunched client fetches the latest model and resumes, typically within ten seconds.</span>
+              <span class="chips"><span class="rpc down">GetLatestModelState</span></span>
+            </button>
+          </li>
+        </ol>
+        <p class="visually-hidden" id="walk-live" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ RESULTS -->
+<section class="section band" id="results" aria-labelledby="results-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Results</p>
+      <h2 id="results-title">It runs across campuses, over the public Internet.</h2>
+      <p>Preliminary deployments with the parameter servers on AWS and each university’s own GPUs, from RTX 3090s to H100s.</p>
+    </div>
+
+    <div class="grid grid-3">
+      <article class="card deploy">
+        <h3>GPT&#8209;2 Medium pretraining</h3>
+        <div class="plate map"><img src="assets/map/fig4a_map_pretrain.svg" alt="Map of the United States with UW–Madison, OSU and UT Austin marked (paper Figure 4a)" width="190" height="154" loading="lazy"></div>
+        <div class="chips"><span class="site-chip" data-site="osu">OSU<span class="gpu">2× H100</span></span><span class="site-chip" data-site="wisc">UW–Madison<span class="gpu">4× RTX 3090</span></span><span class="status">PS on AWS t2.xlarge</span><span class="status">sync every 10 min</span></div>
+        <p>Compared against FedAvg, DiLoCo and FedNova.</p>
+      </article>
+      <article class="card deploy">
+        <h3>Llama-3 1B pretraining</h3>
+        <div class="plate map"><img src="assets/map/llama_map_osu_utaustin.svg" alt="Map of the United States with OSU and UT Austin marked" width="190" height="170" loading="lazy"></div>
+        <div class="chips"><span class="site-chip" data-site="osu">OSU<span class="gpu">2× H100</span></span><span class="site-chip" data-site="utaustin">UT Austin<span class="gpu">4× H100</span></span><span class="status">two PS on AWS r5.2xlarge</span><span class="status">8-bit deltas</span></div>
+        <p>A 47-hour run with two client outages.</p>
+      </article>
+      <article class="card deploy">
+        <h3>GPT&#8209;2 Medium fine&#8209;tuning on SQuAD</h3>
+        <div class="plate map"><img src="assets/map/fig8a_map_hybridlora.svg" alt="Map with UW–Madison, OSU and UT Austin in the United States and an inset of India with IIT Madras (paper Figure 8a)" width="216" height="144" loading="lazy"></div>
+        <div class="chips"><span class="site-chip" data-site="osu">OSU<span class="gpu">1× H100</span></span><span class="site-chip" data-site="wisc">UW–Madison<span class="gpu">1× A100</span></span><span class="site-chip" data-site="utaustin">UT Austin<span class="gpu">1× H100</span></span><span class="site-chip" data-site="iit">IIT Madras<span class="gpu">1× V100</span></span><span class="status">Hybrid LoRA</span><span class="status">FSL-SAGE</span></div>
+        <p>Model updates cross the Internet. The data never does.</p>
+      </article>
+    </div>
+
+    <div class="figs">
+      <figure class="fig-card">
+        <button class="plate" type="button" data-lightbox="assets/fig/gpt-2-loss.svg" data-title="Loss vs wall-clock, GPT-2 Medium" aria-label="Enlarge the figure: loss vs wall-clock, GPT-2 Medium"><img src="assets/fig/gpt-2-loss.svg" alt="Training loss against wall-clock time for FedNova, FedAvg, DiLoCo and ours; DiLoCo diverges near 250 minutes, ours is lowest" loading="lazy" width="169" height="125"><span class="plate-zoom" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.75 2.75h3.5v3.5M13.25 2.75 9 7M6.25 13.25h-3.5v-3.5M2.75 13.25 7 9"/></svg></span></button>
+        <figcaption><b>Faster convergence under heterogeneity</b><span>GPT-2 Medium: GDLT (“Ours”) lowers the training loss faster in wall-clock time than FedAvg, FedNova and DiLoCo. DiLoCo diverges under its recommended hyperparameters.</span></figcaption>
+      </figure>
+      <figure class="fig-card">
+        <button class="plate" type="button" data-lightbox="assets/fig/rec.svg" data-title="Gradient receive latency per site" aria-label="Enlarge the figure: gradient receive latency per site"><img src="assets/fig/rec.svg" alt="Communication latency over a day: OSU near 10 seconds, UW–Madison between about 50 and 230 seconds around a 2-minute reference line" loading="lazy" width="183" height="125"><span class="plate-zoom" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.75 2.75h3.5v3.5M13.25 2.75 9 7M6.25 13.25h-3.5v-3.5M2.75 13.25 7 9"/></svg></span></button>
+        <figcaption><b>Real-world network heterogeneity</b><span>Receiving one gradient update takes about <span class="nowrap">10 s</span> from OSU and one to four minutes from <span class="nowrap">UW–Madison,</span> and it keeps fluctuating. This is why sites synchronize on a timer and compress what they send.</span></figcaption>
+      </figure>
+      <figure class="fig-card">
+        <button class="plate" type="button" data-lightbox="assets/fig/llama-loss.svg" data-title="Loss over 47 hours, Llama-3 1B" aria-label="Enlarge the figure: loss over 47 hours, Llama-3 1B"><img src="assets/fig/llama-loss.svg" alt="Llama3-1B training loss against wall-clock time up to about 2800 minutes, falling from 12 to below 3, with two grey recovery bands" loading="lazy" width="169" height="125"><span class="plate-zoom" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.75 2.75h3.5v3.5M13.25 2.75 9 7M6.25 13.25h-3.5v-3.5M2.75 13.25 7 9"/></svg></span></button>
+        <figcaption><b>Stable training through interruptions</b><span>Llama-3 1B: the loss keeps falling across 47 hours. The grey bands are two client outages, about 1.9 h and 58 min long; the run recovered from both automatically.</span></figcaption>
+      </figure>
+    </div>
+    <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title">
+      <div class="lb-body">
+        <div class="lb-top"><h3 id="lb-title"></h3><button class="icon-btn" type="button" id="lb-close" aria-label="Close">✕</button></div>
+        <div class="plate"><img id="lb-img" src="assets/fig/gpt-2-loss.svg" alt=""></div>
+        <p id="lb-text" hidden></p>
+      </div>
+    </dialog>
+  </div>
+</section>
+
+<!-- ============================================================ TELEMETRY -->
+<section class="section" id="telemetry" aria-labelledby="telemetry-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Telemetry</p>
+      <h2 id="telemetry-title">Watch a run</h2>
+      <p>Every step, sync round and byte is recorded. Replay it like a dashboard, or watch the original recordings.</p>
+    </div>
+    <div class="teaser">
+      <p class="teaser-cap">A recorded run: GPT-2 (124M) pretraining across three sites, three sync rounds in 4 min 22 s. It replays at 20× speed.</p>
+      <div class="teaser-mount" id="teaser-mount" aria-label="Run playback">
+        <div class="teaser-fallback" id="teaser-fallback">
+          <p class="big"><a href="telemetry.html">Run theater</a></p>
+        </div>
+      </div>
+      <div class="btn-row"><a class="btn btn-primary" href="telemetry.html"><svg class="btn-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 2.5v11l9-5.5z"/></svg>Open the run theater</a></div>
+      <div class="recordings">
+        <a class="rec-card" href="telemetry.html#recordings">
+          <span class="poster"><img src="media/demo_pretrain_v2_poster.jpg" alt="" width="1280" height="720" loading="lazy"><span class="play" aria-hidden="true"></span><span class="dur">1:30</span></span>
+          <span class="meta"><b>Pretraining, OSU + UT Austin</b></span>
+        </a>
+        <a class="rec-card" href="telemetry.html#recordings">
+          <span class="poster"><img src="media/demo_finetune_v3_poster.jpg" alt="" width="960" height="544" loading="lazy"><span class="play" aria-hidden="true"></span><span class="dur">5:14</span></span>
+          <span class="meta"><b>Fine-tuning, four campuses</b></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CODE -->
+<section class="section band" id="code" aria-labelledby="code-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Code</p>
+      <h2 id="code-title">Get GDLT</h2>
+      <p>GDLT is one codebase: a client per site, a parameter server, a shared gRPC protocol and codec. Python 3.10 · PyTorch 2.5 · gRPC.</p>
+    </div>
+    <div class="cmd cmd-line"><pre><code>git clone https://github.com/ai-edge-institute/geo-distributed-llm-training</code></pre><button class="copy-btn" type="button">Copy</button></div>
+    <div class="btn-row" style="margin-top:16px">
+      <a class="btn btn-primary" href="https://github.com/ai-edge-institute/geo-distributed-llm-training"><svg class="btn-icon gh" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>GitHub</a>
+    </div>
+    <p class="small muted code-facts">Current release: <code>v1.0.0</code>. License: <a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/LICENSE">Business Source License 1.1</a>, Apache-2.0 four years after each release; free for non-commercial research and teaching, other production use by license (<a href="mailto:ai-edge@osu.edu">ai-edge@osu.edu</a>).</p>
+    <div class="grid grid-2 code-grid">
+      <div id="quickstart">
+        <h3>Quick start</h3>
+        <p class="code-note">A minimal local demonstration: one parameter server and one client on a single machine train a small character-level model on Shakespeare for three sync rounds.</p>
+        <div class="cmds">
+          <div class="cmd"><span class="label">1 · data</span><pre><code>python client/data/shakespeare_char/prepare.py</code></pre><button class="copy-btn" type="button">Copy</button></div>
+          <div class="cmd"><span class="label">2 · parameter server</span><pre><code>CUDA_VISIBLE_DEVICES= python -m server.parameter_server --rpc_master_port 4242 --rpc_num_workers 1 --sync_seconds 60 &amp;</code></pre><button class="copy-btn" type="button">Copy</button></div>
+          <div class="cmd"><span class="label">3 · client</span><pre><code>CUDA_VISIBLE_DEVICES=0 python -m client.main --config client/config/shakespear_char.yaml \
+    --rpc_master_addr localhost --rpc_master_port 4242 --rpc_num_workers 1 --rpc_worker_rank 0 \
+    --sync_mode sync --sync_steps 5 --max_sync_rounds 3 --save_on_sync</code></pre><button class="copy-btn" type="button">Copy</button></div>
+        </div>
+      </div>
+      <div class="code-map" id="map">
+        <h3>Paper ↔ code</h3>
+        <details class="map" open>
+          <summary>Where each part of the paper lives in the code · 12 rows</summary>
+          <div class="map-wrap"><table class="stack">
+            <thead><tr><th>Paper</th><th>Code</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Paper">Fig. 1 ① initialize</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/client/main.py"><code>client/main.py</code></a></td><td data-label="Note">master client bootstraps <math><msub><mi mathvariant="normal">Θ</mi><mn>0</mn></msub></math></td></tr>
+              <tr><td data-label="Paper">Fig. 1 ② ③ initial model</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/client/parameter_client.py"><code>client/parameter_client.py</code></a>, <a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/server/parameter_server.py"><code>server/parameter_server.py</code></a></td><td data-label="Note">64 KiB chunks</td></tr>
+              <tr><td data-label="Paper">Fig. 1 ④ synchronize</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/client/sync_manager.py"><code>client/sync_manager.py</code></a>, <a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/client/tasks/base_task.py"><code>client/tasks/base_task.py</code></a></td><td data-label="Note">cadence H or T</td></tr>
+              <tr><td data-label="Paper">Fig. 1 ⑤ ⑥ fail and rejoin</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/server/parameter_server.py"><code>server/parameter_server.py</code></a></td><td data-label="Note"><code>GetLatestModelState</code></td></tr>
+              <tr><td data-label="Paper">Straggler timeout</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/server/parameter_server.py"><code>server/parameter_server.py</code></a></td><td data-label="Note">late deltas discarded</td></tr>
+              <tr><td data-label="Paper">Several servers</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/server/multi_ps.py"><code>server/multi_ps.py</code></a></td><td data-label="Note">all-reduce over gloo</td></tr>
+              <tr><td data-label="Paper">Compression</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/tree/main/shared/compression"><code>shared/compression/</code></a></td><td data-label="Note">min-max quantization, Huffman</td></tr>
+              <tr><td data-label="Paper">gRPC protocol</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/tree/main/shared/grpc_parameter_server"><code>shared/grpc_parameter_server/</code></a></td><td data-label="Note">one port, client-opened</td></tr>
+              <tr><td data-label="Paper">Alg. 1 <math><mi>𝝓</mi></math>, pretraining</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/client/tasks/pretrain_task.py"><code>client/tasks/pretrain_task.py</code></a></td><td data-label="Note">GPT-2, LLaMA</td></tr>
+              <tr><td data-label="Paper">Alg. 1 <math><mi>𝝓</mi></math>, fine-tuning</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/tree/main/client/tasks/finetune"><code>client/tasks/finetune/</code></a></td><td data-label="Note">LoRA, Hybrid LoRA, RAVAN</td></tr>
+              <tr id="telemetry-contract"><td data-label="Paper">Telemetry</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/docs/telemetry.md"><code>docs/telemetry.md</code></a></td><td data-label="Note">contract v2.1</td></tr>
+              <tr><td data-label="Paper">Validation harness</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/tree/main/scripts/dev/equiv"><code>scripts/dev/equiv/</code></a>, <a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/tree/main/tests/golden"><code>tests/golden/</code></a></td><td data-label="Note">goldens, CPU CI</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ROAD -->
+<section class="section" id="road" aria-labelledby="road-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">The road ahead</p>
+      <h2 id="road-title">What is still open</h2>
+      <p>The system is a first step. The paper’s agenda, in one line each:</p>
+    </div>
+    <div class="road">
+      <ol class="agenda">
+        <li><h3>Frontier and multimodal models</h3><p>From one billion parameters to seventy, with experts spread across sites.</p></li>
+        <li><h3>Elastic membership</h3><p>A failed client already rejoins. Still open: sites that join and leave mid-run, with work reassigned and state reconciled over the WAN.</p></li>
+        <li><h3>Adaptive compression</h3><p>Bit-widths and sync frequency chosen from live network measurements.</p></li>
+        <li><h3>Federated alignment</h3><p>RLHF and DPO on preference data that never leaves its owner.</p></li>
+        <li><h3>Privacy, security and trust</h3><p>Differential privacy and aggregation that survives corrupted updates.</p></li>
+        <li><h3>Incentives</h3><p>Rewards for compute, data and bandwidth that are timing-aware, hard to game and cheap to enforce.</p></li>
+        <li><h3>System–algorithm co-design</h3><p>One tuning layer for cadence, compression and the optimizer together.</p></li>
+      </ol>
+      <div class="call">
+        <blockquote cite="https://arxiv.org/abs/2610.32215">
+          <p>We therefore call on the community to treat democratizing LLM training at the edge not merely as a systems optimization problem, but as a broader scientific and societal challenge worthy of sustained, coordinated action.</p>
+        </blockquote>
+        <cite>A call to arms, the paper’s closing section</cite>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CITE -->
+<section class="section band" id="cite" aria-labelledby="cite-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Cite</p>
+      <h2 id="cite-title">Paper and authors</h2>
+    </div>
+    <div class="cite-grid">
+      <div class="paper-ref">
+        <p class="paper-title"><a href="https://arxiv.org/abs/2610.32215">Democratizing LLM Training with the Edge: Challenges, Systems, and the Road Ahead</a></p>
+        <p class="paper-meta">arXiv:2610.32215 · 2026</p>
+        <p class="paper-links"><a href="https://arxiv.org/abs/2610.32215">arXiv abstract</a><a href="https://arxiv.org/pdf/2610.32215">PDF</a></p>
+        <h3 class="eyebrow">Authors</h3>
+        <p class="byline"><span>Ziyue Luo¹,</span> <span>Jiaxuan Cai¹*,</span> <span>Cedric Le Denmat¹*,</span> <span>Srijith Nair¹*,</span> <span>Fatemeh Nourzad¹*,</span> <span>Rohith Krishnan Sudha¹*,</span> <span>Qinhang Wu¹*,</span> <span>Jifan Zhang²*,</span> <span>Sungjae Lee¹,</span> <span>Zhe Li³,</span> <span>Peiwen Qiu¹,</span> <span>Siddharth Shah⁴,</span> <span>Rishabh Sharma²,</span> <span>Sundararajan Srinivasan⁵,</span> <span>Yinglun Xia¹,</span> <span>Xue Zheng¹,</span> <span>Zidong Liu⁶,</span> <span>Bicheng Ying⁷,</span> <span>Kaushik Chowdhury⁵,</span> <span>Gauri Joshi⁴,</span> <span>Yingbin Liang¹,</span> <span>Robert Nowak²,</span> <span>Srinivasan Parthasarathy¹,</span> <span>Saurav Prakash⁸,</span> <span>Balaraman Ravindran⁸,</span> <span>Sanjay Shakkottai⁵,</span> <span>Ness B. Shroff¹,</span> <span>Haibo Yang³,</span> <span>Aylin Yener¹,</span> <span>Jia Liu¹</span></p>
+        <p class="affil-legend">¹The Ohio State University · ²University of Wisconsin–Madison · ³Rochester Institute of Technology · ⁴Carnegie Mellon University · ⁵The University of Texas at Austin · ⁶ComboCurve · ⁷Google · ⁸Indian Institute of Technology Madras</p>
+        <p class="affil-note">* Co-primary authors with equal contribution, listed in alphabetical order.</p>
+      </div>
+      <div class="bibtex">
+        <div class="bibtex-head"><h3 class="eyebrow">BibTeX</h3><button class="copy-btn" type="button">Copy</button></div>
+<pre><code id="bibtex"><span class="bib-l bib-edge">@article{luo2026democratizing,
+</span><span class="bib-l">  title   = {Democratizing {LLM} Training with the Edge: Challenges, Systems, and the Road Ahead},
+</span><span class="bib-l">  author  = {Luo, Ziyue and Cai, Jiaxuan and Le Denmat, Cedric and Nair, Srijith and Nourzad, Fatemeh and Sudha, Rohith Krishnan and Wu, Qinhang and Zhang, Jifan and Lee, Sungjae and Li, Zhe and Qiu, Peiwen and Shah, Siddharth and Sharma, Rishabh and Srinivasan, Sundararajan and Xia, Yinglun and Zheng, Xue and Liu, Zidong and Ying, Bicheng and Chowdhury, Kaushik and Joshi, Gauri and Liang, Yingbin and Nowak, Robert and Parthasarathy, Srinivasan and Prakash, Saurav and Ravindran, Balaraman and Shakkottai, Sanjay and Shroff, Ness B. and Yang, Haibo and Yener, Aylin and Liu, Jia},
+</span><span class="bib-l">  journal = {arXiv preprint arXiv:2610.32215},
+</span><span class="bib-l">  year    = {2026}
+</span><span class="bib-l bib-edge">}</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>Democratizing LLM Training with the Edge · arXiv:2610.32215</span>
+    <a href="https://arxiv.org/abs/2610.32215">Paper</a>
+    <a href="https://github.com/ai-edge-institute/geo-distributed-llm-training">Code</a>
+    <span>Supported in part by NSF Grant 2112471 <a href="https://aiedge.osu.edu/">(AI-EDGE Institute)</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,486 @@
+/* Components of the narrative pages (index.html, 404.html).
+   Uses only the tokens of tokens.css. Scene (SVG) styles are in scenes.css. */
+
+/* (the brand mark styles live in base.css, with the rest of the shell) */
+
+/* ---------- type helpers ---------- */
+.lede { font-size: var(--fs-3); line-height: 1.45; color: var(--text-soft); max-width: 60ch; }
+.small { font-size: var(--fs-1); }
+.muted { color: var(--text-muted); }
+.mono { font-family: var(--font-mono); }
+.section-head { display: grid; gap: 4px; margin-bottom: clamp(20px, 3vw, 36px); max-width: 76ch; }
+.section-head h2 { margin-bottom: .2em; }
+.section-head p { margin: 0; color: var(--text-soft); }
+.section-head p + p { margin-top: .6em; }   /* a second lead paragraph (#why) */
+/* the section's subtitle under the h2 (#system): the hero tagline's idea, a step between the h2 and the body text */
+.section-head .section-sub { font-size: var(--fs-3); font-weight: 650; line-height: 1.25; color: var(--text); text-wrap: balance; }
+/* a sub-heading inside a section and its one-line lead (#system: the walkthrough under the figure). The two
+   column headings of #code (.code-grid h3) share its look; card titles are a level below and keep their own. */
+.sub-h, .code-grid h3 { font-size: var(--fs-3); font-weight: 700; }
+.sub-h { margin: clamp(40px, 6vw, 64px) 0 .3em; }
+.sub-lead { color: var(--text-soft); margin: 0 0 clamp(16px, 2.4vw, 24px); }
+
+/* ---------- buttons ---------- */
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  text-decoration: none; font-weight: 600; font-size: var(--fs-1); cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.btn:hover { background: var(--surface-2); border-color: var(--text-muted); }
+.btn-primary { background: var(--slate); border-color: var(--slate); color: #fff; }
+.btn-primary:hover { background: var(--ink); border-color: var(--ink); }
+:root[data-theme="dark"] .btn-primary { color: #0f1720; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-primary { color: #0f1720; } }
+:root[data-theme="dark"] .btn-primary:hover { background: var(--text); border-color: var(--text); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-primary:hover { background: var(--text); border-color: var(--text); } }
+.btn .arrow { font-weight: 400; }
+/* button icons: Octicons (MIT), inline SVG in the label colour */
+.btn-icon { width: 16px; height: 16px; flex: none; fill: currentColor; }
+/* the GitHub mark keeps GitHub's colours, black or white only (never the site's hues): black on a light
+   button, white on a dark one */
+.btn .btn-icon.gh { fill: #000; }
+.btn-primary .btn-icon.gh { fill: #fff; }
+:root[data-theme="dark"] .btn .btn-icon.gh { fill: #fff; }
+:root[data-theme="dark"] .btn-primary .btn-icon.gh { fill: #000; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn .btn-icon.gh { fill: #fff; }
+  :root:not([data-theme="light"]) .btn-primary .btn-icon.gh { fill: #000; }
+}
+.btn-sm { min-height: 32px; padding: 4px 12px; font-size: var(--fs-0); }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); cursor: pointer; color: var(--text);
+}
+.icon-btn:hover { background: var(--surface-2); }
+/* the controls of the two animations (hero pause, walkthrough previous / play / next): inline SVG icons in the
+   label colour, the shapes of the run player's transport (player.css is not loaded here until the teaser mounts).
+   A play/pause button holds both icons; the script's aria-pressed="true" (paused) shows the play icon. */
+.icon-btn svg { display: block; width: 16px; height: 16px; flex: none; }
+.icon-btn .ico-play, .icon-btn[aria-pressed="true"] .ico-pause { display: none; }
+.icon-btn[aria-pressed="true"] .ico-play { display: block; }
+
+/* ---------- hero ---------- */
+.hero { padding-block: clamp(28px, 5vw, 64px) clamp(36px, 6vw, 72px); }
+.hero-grid { display: grid; gap: clamp(24px, 4vw, 48px); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 980px) { .hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.hero h1 { font-size: clamp(1.9rem, 1.2rem + 2.6vw, 2.9rem); line-height: 1.1; letter-spacing: -.02em; margin-bottom: .3em; }
+/* the space above the h1 (one .eyebrow line + its margin) equals the figure's title line (.fig-title), so with the
+   columns top-aligned the h1 and the scene frame share their top edge and the legend and note hang below the frame
+   (centring the columns would push the text down) */
+.hero-grid > div:first-child { padding-top: calc(var(--fs-0) * (var(--lh) + .6)); }
+/* h1, tagline (the subtitle), description: one group in three steps of size */
+.hero .tagline { font-size: var(--fs-3); font-weight: 650; line-height: 1.25; color: var(--text); margin-bottom: .5em; text-wrap: balance; }
+.hero .thesis { font-size: var(--fs-2); line-height: 1.5; color: var(--text-soft); margin-bottom: 1.2em; }
+/* the meta line: a middle dot before every item after the first (CSS, so the dots are not words), centred
+   in the gap. When the line wraps, the dot of the item that opens the new line falls left of the box and is
+   clipped; the 5 px padding keeps the link's focus ring inside the clip. */
+.hero-meta { margin-top: 18px; margin-left: -5px; padding-left: 5px; font-size: var(--fs-1); color: var(--text-muted); display: flex; flex-wrap: wrap; column-gap: 1.1em; clip-path: inset(-8px -8px -8px 0); }
+.hero-meta > * { position: relative; }
+.hero-meta > * + *::before { content: "·"; position: absolute; right: 100%; width: 1.1em; text-align: center; color: var(--text-muted); pointer-events: none; }
+.hero-meta a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.hero-meta a:hover { color: var(--text); text-decoration-color: currentColor; }
+.hero-figure { margin: 0; position: relative; min-width: 0; }
+.hero-figure figcaption { font-size: var(--fs-0); color: var(--text-muted); margin-top: 8px; display: flex; gap: 6px 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+/* the figure's title (.fig-title) shares the .eyebrow rule of base.css; the note is its own line under the legend */
+.hero-figure .fig-note { flex: 1 1 100%; font-size: var(--fs-0); color: var(--text-muted); }
+
+/* ---------- cards and grids ---------- */
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: minmax(0, 1fr); }
+.grid-3 { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1040px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; min-width: 0; }
+/* on a band (.section.band, base.css) a card is drawn on --bg so that it reads as a card; what sits inside it (micro
+   scenes, site chips, status pills) keeps its own background */
+.band .card { background: var(--bg); }
+.card h3, .card h4 { margin-bottom: .35em; }
+.card p:last-child, .card ul:last-child { margin-bottom: 0; }
+
+/* key question callout: a soft teal panel with a thin border in the same hue and a small label above the question;
+   centred under the cards (#why, its only use), as wide as its text needs up to 76ch, the text centred and balanced */
+.keyq { margin: clamp(24px, 4vw, 40px) auto; width: fit-content; max-width: 76ch; padding: clamp(20px, 3vw, 28px) clamp(22px, 4vw, 40px);
+  background: var(--teal-soft); border: 1px solid color-mix(in srgb, var(--teal) 45%, var(--teal-soft)); border-radius: var(--radius); text-align: center; }
+.keyq p { margin: 0 auto; font-size: var(--fs-3); font-weight: 600; line-height: 1.4; color: var(--text); text-wrap: balance; }
+.keyq .keyq-label { font-size: var(--fs-0); font-weight: 600; line-height: var(--lh); text-transform: uppercase; letter-spacing: .08em; color: var(--teal-ink); margin-bottom: .5em; }
+.keyq:last-child { margin-bottom: 0; }
+
+/* challenge cards with a micro scene */
+.challenge { display: flex; flex-direction: column; gap: 10px; }
+.challenge h3 { font-size: var(--fs-2); margin: 0; }
+.challenge p { font-size: var(--fs-1); color: var(--text-soft); margin: 0; }
+.micro { margin: 0; background: var(--scene-bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; }
+.micro svg { display: block; width: 100%; height: auto; }
+
+/* ---------- toggles ---------- */
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-1); cursor: pointer; user-select: none; }
+.switch input { appearance: none; -webkit-appearance: none; width: 34px; height: 20px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); position: relative; margin: 0; cursor: pointer; flex: none; transition: background var(--dur) var(--ease); }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--text-muted); transition: transform var(--dur) var(--ease), background var(--dur) var(--ease); }
+.switch input:checked { background: var(--teal-soft); border-color: var(--teal); }
+.switch input:checked::after { transform: translateX(14px); background: var(--teal); }
+.switch input:disabled { opacity: .45; cursor: not-allowed; }
+.switch input:disabled + span { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .switch input, .switch input::after { transition: none; } }
+
+/* ---------- walkthrough ---------- */
+.walk { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .walk { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.walk-stage { min-width: 0; }
+.scene-frame { background: var(--scene-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; position: relative; }
+.scene-frame svg { display: block; width: 100%; height: auto; }
+/* under the scene: one row with the legend at the left and the step buttons at the right (wraps on phones), the
+   progress bar, then the system conditions */
+.stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.stepper .legend { margin: 0; padding-right: 8px; }
+.stepper #walk-prev { margin-left: auto; }   /* the buttons stay at the right, also when the row wraps */
+.progress { height: 3px; background: var(--surface-2); border-radius: 2px; overflow: hidden; margin-top: 10px; }
+.progress span { display: block; height: 100%; width: 100%; background: var(--text-muted); transform-origin: 0 50%; transform: scaleX(0); }
+/* the three switches, one group: each its name and, under it, why the mechanism matters (indented to the name) */
+.walk-conditions { margin-top: 16px; padding: 14px 18px 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.walk-conditions .eyebrow { margin: 0 0 2px; }
+.cond { padding: 10px 0 12px; }
+.cond + .cond { border-top: 1px solid var(--line); }
+.cond .switch { align-items: flex-start; }
+.cond .switch input { margin-top: 1px; }
+.cond .switch span { color: var(--text); font-weight: 600; line-height: 1.4; }
+.cond p { margin: 3px 0 0 42px; font-size: var(--fs-1); line-height: 1.5; color: var(--text-soft); }
+
+.walk-panel { min-width: 0; }
+/* the six steps, all visible; each item is the tab of its step, with the step number in a circle (.n). */
+.walk-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.walk-item {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "n t c" ". s s";
+  gap: 3px 10px; align-items: center; width: 100%; text-align: left; padding: 8px 12px 10px 10px;
+  border: 1px solid transparent; border-left: 3px solid transparent; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text); cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.walk-item .n {
+  grid-area: n; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg);
+  font-weight: 700; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; font-size: var(--fs-1);
+}
+.walk-item .t { grid-area: t; font-weight: 700; font-size: var(--fs-2); }
+.walk-item .s { grid-area: s; font-size: var(--fs-1); line-height: 1.5; }
+.walk-item .chips { grid-area: c; font-size: var(--fs-1); gap: 4px 6px; }
+.js-walk .walk-item { color: var(--text-muted); }
+.js-walk .walk-item:hover { background: var(--surface); }
+.js-walk .walk-item.is-done .n { border-color: var(--text-muted); }
+.js-walk .walk-item[aria-selected="true"] { color: var(--text); background: var(--surface); border-color: var(--line); border-left-color: var(--teal); }
+.js-walk .walk-item[aria-selected="true"] .n { border-color: var(--text); background: var(--text); color: var(--bg); }
+/* the chips of the steps that are not selected take the item's muted text colour and a neutral border; only the
+   selected step's chips carry the orange and teal borders */
+.js-walk .walk-item:not([aria-selected="true"]) .rpc { border-color: var(--line); }
+@media (prefers-reduced-motion: reduce) { .walk-item { transition: none; } }
+.rpc { font-family: var(--font-mono); font-size: .9em; padding: .05em .4em; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; }
+.rpc.up { border-color: var(--orange); }
+.rpc.down { border-color: var(--teal); }
+.rpc.ctl { border-style: dashed; }
+
+/* ---------- paradigms: the two-level architecture figure with the method picker (#paradigms) ----------
+   Level 2 (two cards holding the six options of one radio group), the exchange strip of the picked method, Level 1
+   (four tiles on a tinted band), then Algorithm 1 collapsed. paradigms.js sets data-mode on .paradigms; every
+   [data-mode-only] element shows for its mode only, all of them without JavaScript. Teal = pretraining, orange =
+   fine-tuning, as in Algorithm 1. */
+[data-mode-only] { display: none; }
+.paradigms[data-mode="pretrain"] [data-mode-only="pretrain"],
+.paradigms[data-mode="lora"] [data-mode-only="lora"],
+.paradigms[data-mode="hybrid"] [data-mode-only="hybrid"],
+.paradigms[data-mode="ravan"] [data-mode-only="ravan"],
+.paradigms[data-mode="zo"] [data-mode-only="zo"],
+.paradigms[data-mode="fsl"] [data-mode-only="fsl"] { display: revert; }
+.no-js .paradigms [data-mode-only] { display: revert; }
+.paradigms { --hue: var(--teal); --hue-soft: var(--teal-soft); --hue-ink: var(--teal-ink); }
+.paradigms:not([data-mode="pretrain"]) { --hue: var(--orange); --hue-soft: var(--orange-soft); --hue-ink: var(--orange-ink); }
+.arch { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: clamp(14px, 2.4vw, 26px); }
+.arch-label { margin: 0 0 10px; }
+
+/* Level 2: two cards side by side (stacked on phones); the card of the picked method takes its hue */
+.arch-cards { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .arch-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.arch-card { --c: var(--teal); --c-soft: var(--teal-soft); display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  padding: 16px 18px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.arch-ft { --c: var(--orange); --c-soft: var(--orange-soft); }
+.paradigms[data-mode="pretrain"] .arch-pre, .paradigms:not([data-mode="pretrain"]) .arch-ft { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+.arch-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--fs-3); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.arch-title::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.arch-note { margin: auto 0 0; font-size: var(--fs-0); color: var(--text-muted); }
+/* the options: pills with a radio mark; the picked one has the filled mark, a double border and the card's tint */
+.arch-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 14px 6px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text-soft); font-size: var(--fs-1); font-weight: 600; line-height: 1.2;
+  cursor: pointer; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.opt::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--text-muted); background: var(--bg); }
+.opt:hover { border-color: var(--text-muted); color: var(--text); }
+.opt[aria-checked="true"] { background: var(--c-soft); border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); color: var(--text); }
+.opt[aria-checked="true"]::before { border: 4.5px solid var(--c); }
+/* without JavaScript nothing is picked: the options are a static list, every method shows in the strip */
+.no-js .opt { pointer-events: none; }
+.no-js .opt[aria-checked="true"] { background: var(--surface); border-color: var(--line); box-shadow: none; color: var(--text-soft); }
+.no-js .opt[aria-checked="true"]::before { border: 1.5px solid var(--text-muted); }
+.no-js .paradigms .arch-card { border-color: var(--line); box-shadow: none; }
+
+/* the exchange strip between the levels: the picked method in a word and a sentence, then what crosses the
+   network and what stays at the site. A short link in the method's hue joins it to each level. */
+.xs { position: relative; display: grid; gap: 12px 14px; grid-template-columns: minmax(0, 1fr); margin: 22px 0;
+  padding: 16px 18px; background: var(--hue-soft); border: 1px solid color-mix(in srgb, var(--hue) 45%, var(--hue-soft)); border-radius: var(--radius); }
+.xs::before, .xs::after { content: ""; position: absolute; left: 50%; width: 2px; height: 21px; margin-left: -1px; background: var(--hue); opacity: .6; }
+.xs::before { bottom: 100%; }
+.xs::after { top: 100%; }
+/* cards side by side: the upper link starts under the card of the picked method */
+@media (min-width: 720px) {
+  .paradigms[data-mode="pretrain"] .xs::before { left: 25%; }
+  .paradigms:not([data-mode="pretrain"]) .xs::before { left: 75%; }
+  .no-js .paradigms .xs::before { display: none; }
+}
+@media (min-width: 640px) { .xs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .xs-what { grid-column: 1 / -1; } }
+@media (min-width: 1000px) { .xs { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start; } .xs-what { grid-column: auto; } }
+.xs-what { min-width: 0; align-self: center; }
+.xs-name { margin: 0 0 2px; font-size: var(--fs-2); font-weight: 700; color: var(--hue-ink); }
+.xs-sent { margin: 0; font-size: var(--fs-1); line-height: 1.5; color: var(--text); }
+.xs-cell { min-width: 0; align-self: stretch; padding: 10px 14px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.xs-label { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font-size: var(--fs-0); font-weight: 600; line-height: 1.35;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.xs-label .ico { flex: none; color: var(--hue-ink); }
+.xs-val { margin: 0; font-size: var(--fs-1); font-weight: 600; line-height: 1.45; color: var(--text); }
+/* without JavaScript: the six methods as rows of one table (subgrid keeps each method's cells on one row) */
+@media (min-width: 1000px) {
+  .no-js .xs { grid-template-rows: auto repeat(6, auto); row-gap: 0; }
+  .no-js .xs-what { grid-row: 2 / span 6; }
+  .no-js .xs-cell { grid-row: 1 / span 7; }
+  .no-js .xs-what, .no-js .xs-cell { display: grid; grid-template-rows: subgrid; align-self: stretch; }
+  .no-js .xs-cell { padding-block: 10px 4px; }
+  .no-js .xs-alt, .no-js .xs-val { padding: 8px 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 999px) { .no-js .xs-alt + .xs-alt, .no-js .xs-val + .xs-val { margin-top: 10px; } }
+
+/* Level 1: the shared infrastructure, a tinted band with four tiles (2 x 2 below 900 px) */
+.arch-l1 { padding: 14px 16px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.arch-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .arch-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.arch-tiles li { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.arch-tiles .ico { width: 20px; height: 20px; margin-bottom: 6px; color: var(--slate); }
+.arch-tiles b { font-size: var(--fs-1); font-weight: 700; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
+.arch-tiles span { font-size: var(--fs-0); line-height: 1.45; color: var(--text-soft); }
+@media (max-width: 480px) {
+  .arch { padding: 10px; }
+  .arch-card { padding: 14px; }
+  .xs { padding: 14px; }
+  .arch-l1 { padding: 12px 10px 10px; }
+  .arch-tiles { gap: 8px; }
+  .arch-tiles li { padding: 10px 10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .arch-card, .opt { transition: none; } }
+
+/* Algorithm 1, collapsed under the figure: the summary is a quiet text button with a disclosure triangle */
+.algo-details { margin-top: 14px; }
+.algo-details > summary { display: inline-flex; align-items: center; gap: 9px; padding: 6px 14px 6px 10px; margin-left: -10px; list-style: none;
+  border-radius: 999px; font-size: var(--fs-1); font-weight: 600; color: var(--text-soft); cursor: pointer; user-select: none; }
+.algo-details > summary::-webkit-details-marker { display: none; }
+.algo-details > summary::before { content: ""; flex: none; width: 0; height: 0; border-left: 6px solid currentColor;
+  border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; transition: transform var(--dur) var(--ease); }
+.algo-details[open] > summary::before { transform: rotate(90deg); }
+.algo-details > summary:hover { color: var(--text); background: var(--surface); }
+@media (prefers-reduced-motion: reduce) { .algo-details > summary::before { transition: none; } }
+.algo { margin: 8px 0 0; }
+/* Algorithm 1 like the paper: the text face plus the math, bold keywords. A proportional space is too narrow to
+   indent with, so each line carries its level in data-in and the padding indents it (wrapped lines too). */
+.algo pre { font-family: var(--font-sans); font-size: var(--fs-1); line-height: 1.7; padding: 14px 0; counter-reset: line; white-space: pre-wrap; }
+.algo .ln { display: block; position: relative; padding: 0 14px 0 4.2em; border-left: 3px solid transparent; transition: background var(--dur) var(--ease); }
+.algo .ln[data-in="1"] { padding-left: calc(4.2em + 1.5em); }
+.algo .ln[data-in="2"] { padding-left: calc(4.2em + 3em); }
+.algo .ln::before { counter-increment: line; content: counter(line); position: absolute; left: 0; width: 3.2em; text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.algo .ln b { line-height: 1; }   /* the bold run's box otherwise rounds 1 px below the line's and makes the phone lines uneven */
+@media (max-width: 600px) { .algo pre { font-size: var(--fs-0); } }
+.algo .ln.hl { background: var(--teal-soft); border-left-color: var(--teal); }
+.algo .ln.hl.ft { background: var(--orange-soft); border-left-color: var(--orange); }
+.algo .ln .why { color: var(--text-muted); font-family: var(--font-sans); font-size: var(--fs-0); margin-left: 1em; }
+.algo figcaption { font-size: var(--fs-0); color: var(--text-muted); margin-top: 6px; }
+.algo-wrap { overflow-x: auto; }
+
+/* ---------- results ---------- */
+.deploy { display: flex; flex-direction: column; gap: 12px; }
+.deploy h3 { font-size: var(--fs-2); margin: 0; }
+.deploy p { font-size: var(--fs-1); color: var(--text-soft); margin: 0; }
+.plate { background: var(--plate); border-radius: var(--radius-sm); border: 1px solid var(--line); padding: 10px; display: grid; place-items: center; }
+.plate img { display: block; width: 100%; height: auto; }
+.deploy .map { aspect-ratio: 190 / 154; }
+.deploy .map img { max-height: 100%; width: auto; max-width: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* the site's GPUs after its name in a site chip (#results) */
+.site-chip .gpu { font-weight: 400; color: var(--text-soft); }
+/* neutral fact chips next to the site chips */
+.status { font-size: var(--fs-0); font-weight: 600; border-radius: 999px; padding: 1px 9px; border: 1px solid var(--line); white-space: nowrap; color: var(--text-soft); background: var(--surface); }
+.figs { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin-top: clamp(24px, 4vw, 40px); }
+@media (min-width: 760px) { .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fig-card { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+/* three columns: each card spans two rows of the grid (plate, caption) through a subgrid, so the plates share
+   one height and the three captions start at the same line */
+@media (min-width: 760px) { .fig-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 8px; } }
+.fig-card button.plate { cursor: zoom-in; width: 100%; font: inherit; position: relative; }
+.fig-card button.plate:hover { border-color: var(--text-muted); }
+/* the enlarge cue: an expand icon on a small chip in the plate's bottom right corner, the corner that is free in all
+   three plots (the top right holds the GPT-2 legend and the Llama label) */
+.plate-zoom { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--text-muted);
+  pointer-events: none; transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.plate-zoom svg { display: block; width: 16px; height: 16px; }
+.fig-card button.plate:hover .plate-zoom, .fig-card button.plate:focus-visible .plate-zoom { color: var(--text); border-color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) { .plate-zoom { transition: none; } }
+.fig-card figcaption { font-size: var(--fs-1); }
+.fig-card figcaption > b { display: block; font-weight: 650; color: var(--text); font-size: var(--fs-1); }
+.fig-card figcaption > span { display: block; font-size: var(--fs-1); color: var(--text-soft); line-height: 1.5; }
+/* a number and its unit, or "UW–Madison" (its en dash is a break opportunity), stay on one line */
+.fig-card .nowrap { white-space: nowrap; }
+dialog.lightbox { border: 0; padding: 0; border-radius: var(--radius); background: var(--bg); color: var(--text); width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 32px); box-shadow: var(--shadow); }
+dialog.lightbox::backdrop { background: rgba(10, 16, 22, .66); }
+.lightbox .lb-body { padding: 16px; display: grid; gap: 12px; }
+.lightbox .lb-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.lightbox .lb-top h3 { margin: 0; font-size: var(--fs-2); }
+.lightbox .plate img { max-height: calc(100vh - 200px); width: auto; }
+.lightbox p { margin: 0; font-size: var(--fs-1); color: var(--text-soft); }
+
+/* ---------- telemetry teaser ---------- */
+.teaser { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.teaser-cap { margin: 0; font-size: var(--fs-1); color: var(--text-soft); max-width: none; }
+.teaser-mount { min-height: 420px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); position: relative; overflow: hidden; min-width: 0; }
+.teaser-fallback { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; gap: 10px; align-content: center; }
+.teaser-fallback p { margin: 0 auto; color: var(--text-soft); font-size: var(--fs-1); }
+.teaser-fallback .big { font-size: var(--fs-3); font-weight: 600; color: var(--text); }
+.recordings { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .recordings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rec-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; text-decoration: none; color: inherit; background: var(--surface); }
+.rec-card:hover { border-color: var(--text-muted); }
+.rec-card .poster { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.rec-card .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rec-card .dur { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.72); color: #fff; font-size: var(--fs-0); padding: 1px 7px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.rec-card .play { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255,255,255,.88); box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 2px 10px rgba(0,0,0,.25); display: grid; place-items: center; }
+.rec-card .play::before { content: ""; border-left: 15px solid #2c3e50; border-top: 9px solid transparent; border-bottom: 9px solid transparent; margin-left: 4px; }
+.rec-card .meta { padding: 12px 14px; }
+.rec-card .meta b { display: block; }
+
+/* ---------- code section (#code: clone line, facts line, quick start, the paper <-> code map) ---------- */
+.cmds { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.cmd { position: relative; }
+.cmd .label { font-size: var(--fs-0); color: var(--text-muted); margin-bottom: 6px; display: block; padding-right: 72px; min-height: 26px; }
+.cmd pre { margin: 0; font-size: var(--fs-0); line-height: 1.6; }
+/* quick-start commands wrap inside their box instead of running past its edge; the explicit line breaks of a
+   command stay, and the Copy button copies the code element's text, which wrapping does not change */
+.cmds .cmd pre, .cmds .cmd pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.copy-btn { position: absolute; right: 0; top: 0; font-size: var(--fs-0); border: 1px solid var(--line); background: var(--bg); border-radius: var(--radius-sm); padding: 3px 8px; cursor: pointer; color: var(--text); }
+.copy-btn:hover { background: var(--surface-2); }
+.copy-btn.done { border-color: var(--teal); }
+/* the clone line: .cmd-line draws the box; its 72 px right padding (the Copy button, about 50 px, its 8 px inset
+   and a 14 px gap) lies outside the pre, so the command never runs under the button. The border is the
+   wrapper's, not the pre's (button offsets 7 px + 1 px border = 8 px).
+   Like the quick-start commands, the command wraps inside the box on narrow screens instead of scrolling. */
+.cmd-line { max-width: 76ch; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding-right: 72px; }
+.cmd-line pre { background: none; border: 0; border-radius: 0; padding-right: 0; }
+.band .cmd-line { background: var(--bg); }   /* on a band (#code); its pre stays transparent (above, and base.css) */
+.cmd-line pre, .cmd-line pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmd-line .copy-btn { top: 7px; right: 7px; }
+.code-facts { margin: 10px 0 0; }
+/* quick start | paper <-> code map */
+.code-grid { gap: 32px; margin-top: clamp(32px, 5vw, 48px); align-items: start; }
+.code-grid h3 { margin: 0 0 12px; }   /* size and weight: with .sub-h above */
+.code-note { font-size: var(--fs-1); color: var(--text-soft); margin: 0 0 12px; }
+/* the map: open in the markup (index.js collapses it on phones); a compact table with hairline rows, no card around it */
+.map summary { cursor: pointer; width: max-content; max-width: 100%; font-size: var(--fs-1); font-weight: 600; color: var(--text-soft); text-wrap: balance; }
+.map summary:hover { color: var(--text); }
+.map[open] summary { margin-bottom: 8px; }
+.map-wrap { overflow-x: auto; }
+.map table { font-size: var(--fs-1); }
+.map th, .map td { padding: 7px 14px 7px 0; }
+.map th:last-child, .map td:last-child { padding-right: 0; }
+.map th { background: none; }
+.map td:last-child { color: var(--text-soft); }
+.map tr:last-child td { border-bottom: 1px solid var(--line); }
+
+/* tables (the paper <-> code map; the run theater teaser on index shares the element rules) */
+table { border-collapse: collapse; width: 100%; font-size: var(--fs-1); }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { font-size: var(--fs-0); text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); background: var(--surface); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td code { font-size: .88em; white-space: nowrap; }
+
+/* ---------- road ahead: a numbered agenda, the call-to-arms quote beside it (sticky) on wide screens ---------- */
+.road { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+@media (min-width: 1040px) {
+  .road { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 48px; align-items: start; }
+  .road .call { position: sticky; top: calc(var(--header-h) + 24px); }
+}
+.agenda { list-style: none; margin: 0; padding: 0; counter-reset: agenda; }
+.agenda li { counter-increment: agenda; display: grid; grid-template-columns: 2em minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: baseline; padding: 14px 0; }
+.agenda li + li { border-top: 1px solid var(--line); }
+.agenda li::before { content: counter(agenda, decimal-leading-zero); grid-row: 1; font-family: var(--font-mono); font-size: var(--fs-0); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.agenda h3 { grid-column: 2; font-size: var(--fs-2); font-weight: 600; margin: 0; }
+.agenda p { grid-column: 2; font-size: var(--fs-1); color: var(--text-soft); margin: 0; }
+.call { margin: 0; padding: 4px 0 4px clamp(16px, 3vw, 28px); align-self: start; border-left: 3px solid var(--teal); max-width: 76ch; }
+.call blockquote { margin: 0; }
+.call blockquote p { font-size: var(--fs-3); line-height: 1.4; margin-bottom: .6em; }
+@media (max-width: 640px) { .call blockquote p { font-size: var(--fs-2); } }
+.call cite { font-style: normal; font-size: var(--fs-0); color: var(--text-muted); }
+
+/* ---------- cite: the paper and its authors | BibTeX ---------- */
+.cite-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+@media (min-width: 900px) { .cite-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 48px; align-items: start; } }
+.paper-ref { min-width: 0; }
+.paper-title { font-size: var(--fs-3); font-weight: 600; line-height: 1.25; margin: 0 0 6px; max-width: none; }
+.paper-title a { color: var(--text); text-decoration: none; }
+.paper-title a:hover { text-decoration: underline; }
+.paper-meta { font-size: var(--fs-1); color: var(--text-soft); margin: 0 0 6px; }
+/* the abstract and the PDF, two text links under the meta line */
+.paper-links { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: var(--fs-1); margin: 0 0 12px; }
+.byline { font-size: var(--fs-1); line-height: 1.6; max-width: none; margin-bottom: .6em; }
+/* a name never splits across lines or columns */
+.byline span { white-space: nowrap; display: inline-block; }
+.affil-legend, .affil-note { font-size: var(--fs-0); color: var(--text-muted); max-width: none; margin-bottom: 0; }
+.affil-note { margin-top: .35em; }
+.bibtex { min-width: 0; }
+.bibtex-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.bibtex-head .eyebrow { margin: 0; }
+.bibtex .copy-btn { position: static; }
+.bibtex pre { margin: 0; font-size: var(--fs-0); line-height: 1.5; max-height: none; overflow-x: auto; }
+/* the entry wraps instead of scrolling: each line is a block whose wrapped part hangs under the field's value
+   (13ch = the two spaces, the padded field name and "= {"); the first and the last line have no indent. Every line
+   ends in its newline, so the code element's text (what Copy takes) is the entry with one field per line. */
+.bibtex pre code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bib-l { display: block; padding-left: 13ch; text-indent: -13ch; }
+.bib-l.bib-edge { padding-left: 0; text-indent: 0; }
+
+/* ---------- 404 ---------- */
+.notfound { padding-block: clamp(48px, 10vw, 120px); display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); align-items: center; }
+@media (min-width: 860px) { .notfound { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.notfound h1 { font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem); }
+.teaser-player { position: relative; min-height: 420px; }
+.small code { overflow-wrap: anywhere; }
+.scroll-hint { display: none; font-size: var(--fs-0); color: var(--text-muted); margin: 6px 0 0; }
+/* phones: the walkthrough scene keeps a readable scale and scrolls sideways inside its frame */
+@media (max-width: 599px) {
+  .walk .scene-frame { overflow-x: auto; overscroll-behavior-x: contain; }
+  .walk .walk-scene { width: 640px; max-width: none; }
+  .scroll-hint { display: block; }
+  .walk-item { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "n t" ". c" ". s"; }
+}
+p > code, p > a > code { overflow-wrap: anywhere; }
+/* the map stacks into labelled rows (label in a left gutter) on phones, and whenever its column is narrower
+   than the table needs (about 525 px with DejaVu Sans: the two-column layout between 760 and ~1150 px) */
+.code-map { container-type: inline-size; }
+@media (max-width: 640px) {
+  .map thead { display: none; }
+  .map table, .map tbody, .map tr, .map td { display: block; width: 100%; }
+  .map tr { border-bottom: 1px solid var(--line); padding: 7px 0; }
+  .map th, .map td, .map tr:last-child td { border: 0; padding: 1px 0 1px 64px; }
+  .map td::before { content: attr(data-label); display: inline-block; width: 64px; margin-left: -64px; font-size: var(--fs-0); text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 600; }
+  .map td code { white-space: normal; overflow-wrap: anywhere; }
+}
+@container (max-width: 539px) {
+  .map thead { display: none; }
+  .map table, .map tbody, .map tr, .map td { display: block; width: 100%; }
+  .map tr { border-bottom: 1px solid var(--line); padding: 7px 0; }
+  .map th, .map td, .map tr:last-child td { border: 0; padding: 1px 0 1px 64px; }
+  .map td::before { content: attr(data-label); display: inline-block; width: 64px; margin-left: -64px; font-size: var(--fs-0); text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 600; }
+  .map td code { white-space: normal; overflow-wrap: anywhere; }
+}

@@ -1,0 +1,7 @@
+Both fonts in this folder are made from Latin Modern Math 1.959 by the GUST e-foundry (B. Jackowski,
+P. Strzelczyk and P. Pianowski):
+- gdlt-math.woff2, "GDLT Math": a subset of the font (ASCII, Greek, the math alphabets and operators the site uses);
+- gdlt-math-bold.woff2, "GDLT Math Bold": the font's bold upright Greek, moved onto the plain Greek code points.
+They are renamed because the GUST Font License asks modified versions to change the font names. Both are under
+that license, LICENSE.txt in this folder (GUST-FONT-LICENSE.txt of the lm-math distribution).
+tools/subset-math-font.sh regenerates both files from latinmodern-math.otf.

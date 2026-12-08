@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geo-Distributed LLM Training · Democratizing LLM Training with the Edge</title>
+<meta name="description" content="Project page of the position paper “Democratizing LLM Training with the Edge: Challenges, Systems, and the Road Ahead” and its code, GDLT: one cloud-hosted parameter server, heterogeneous GPUs at universities, outbound gRPC only.">
+<link rel="icon" href="assets/svg/brand.svg" type="image/svg+xml">
+<script>
+  try { var t = localStorage.getItem('gdlt-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/scenes.css">
+<link rel="preload" href="assets/font/gdlt-math.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/font/gdlt-math-bold.woff2" as="font" type="font/woff2" crossorigin>
+<script src="edition.js"></script>
+<script src="assets/js/shell.js" defer></script>
+<script type="module" src="assets/js/index.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">
+      <img class="brand-logo logo-light" src="assets/img/aiedge-nsf.png" width="440" height="120" alt="NSF AI-EDGE Institute">
+      <img class="brand-logo logo-dark" src="assets/img/aiedge-nsf-dark.png" width="440" height="120" alt="NSF AI-EDGE Institute">
+      <span class="brand-name">Geo-Distributed LLM Training</span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="index.html#why">Why</a>
+      <a href="index.html#system">How it works</a>
+      <a href="index.html#results">Results</a>
+      <a href="index.html#telemetry">Telemetry</a>
+      <a href="index.html#code">Code</a>
+      <a href="index.html#road">Road ahead</a>
+      <a href="index.html#cite">Cite</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch theme">☀</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================================================ HERO -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="container hero-grid">
+    <div>
+      <h1 id="hero-title">Democratizing LLM Training with the Edge</h1>
+      <p class="tagline">Train LLMs anywhere and everywhere.</p>
+      <p class="thesis">A unified system for collaborative LLM pretraining and fine-tuning across geographically distributed, heterogeneous GPU clusters, overcoming the barriers of conventional centralized training.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://arxiv.org/abs/2610.32215"><svg class="btn-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"/></svg>Paper</a>
+        <a class="btn" href="https://github.com/ai-edge-institute/geo-distributed-llm-training"><svg class="btn-icon gh" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>Code</a>
+        <a class="btn" href="telemetry.html"><svg class="btn-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 2.5v11l9-5.5z"/></svg>Watch a run</a>
+      </div>
+      <p class="hero-meta"><span>30 authors</span><span>8 institutions</span><a href="https://aiedge.osu.edu/">NSF AI-EDGE Institute</a></p>
+    </div>
+    <figure class="hero-figure">
+      <p class="fig-title">System Demonstration</p>
+      <div class="scene-frame">
+<!--@HERO_SVG-->
+        <div class="scene-ctl"><button class="icon-btn" type="button" id="hero-pause" aria-pressed="false" aria-label="Pause the animation" hidden><svg class="ico-pause" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><svg class="ico-play" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 2.5v11l8.5-5.5z"/></svg></button></div>
+      </div>
+      <figcaption>
+        <span class="legend">
+          <span class="k"><span class="sw d">Δ</span>delta up</span>
+          <span class="k"><span class="sw t">Θ</span>model down</span>
+          <span class="k"><span class="sw l"></span>a site drops and rejoins</span>
+        </span>
+        <span class="fig-note">Illustrative visualization of heterogeneous clients performing local training, exchanging model updates, and recovering from interruptions.</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ WHY -->
+<section class="section band" id="why" aria-labelledby="why-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Why</p>
+      <h2 id="why-title">The GPUs are out there. They just don’t work together yet.</h2>
+      <p>Modern LLM training requires enormous computational resources, limiting participation to a small number of well-resourced organizations. Meanwhile, universities, research laboratories, and smaller institutions possess valuable data and underutilized computing resources.</p>
+      <p>Bringing these resources together introduces three fundamental systems challenges.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card challenge" id="c1">
+        <h3>Mismatched GPUs</h3>
+        <figure class="micro" data-micro="c1">
+<!--@M1_SVG-->
+        </figure>
+        <p>V100s, 4090s and A100s finish a step at different times. Lockstep training waits for the slowest.</p>
+      </article>
+      <article class="card challenge" id="c2">
+        <h3>Unreliable links</h3>
+        <figure class="micro" data-micro="c2">
+<!--@M2_SVG-->
+        </figure>
+        <p>Cross-campus latency jitters from ten seconds to minutes, and transfers break mid-flight.</p>
+      </article>
+      <article class="card challenge" id="c3">
+        <h3>Firewalls and NAT</h3>
+        <figure class="micro" data-micro="c3">
+<!--@M3_SVG-->
+        </figure>
+        <p>Campus clusters refuse inbound connections. Joining a run must not need a VPN or port forwarding.</p>
+      </article>
+    </div>
+    <div class="keyq" role="note">
+      <p class="keyq-label">The key question</p>
+      <p>Can LLM training be spread across a network, so that it happens anywhere and everywhere?</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SYSTEM -->
+<section class="section" id="system" aria-labelledby="system-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2 id="system-title">One server in the cloud. Clients call out, never in.</h2>
+      <p class="section-sub">One Infrastructure, Multiple Training Paradigms</p>
+      <p>A parameter server in the cloud holds the global model. Each site trains it on local data and sends back only what changed; the server averages these updates into the next global model. Pretraining and fine-tuning share this loop and differ only in which parameters are exchanged.</p>
+    </div>
+
+    <div class="paradigms" id="paradigms" data-mode="pretrain">
+      <div class="arch">
+        <div class="arch-l2">
+          <p class="eyebrow arch-label">Level 2 · Application paradigms</p>
+          <div class="arch-cards" role="radiogroup" aria-label="Training method" id="paradigm-switch">
+            <div class="arch-card arch-pre">
+              <p class="arch-title">Pretraining</p>
+              <div class="arch-opts">
+                <button class="opt" type="button" role="radio" aria-checked="true" data-mode="pretrain" tabindex="0">Full-model training</button>
+              </div>
+              <p class="arch-note">GPT-2 Medium · Llama-3 1B</p>
+            </div>
+            <div class="arch-card arch-ft">
+              <p class="arch-title">Fine-tuning</p>
+              <div class="arch-opts">
+                <button class="opt" type="button" role="radio" aria-checked="false" data-mode="lora" tabindex="-1">LoRA</button>
+                <button class="opt" type="button" role="radio" aria-checked="false" data-mode="hybrid" tabindex="-1">Hybrid LoRA</button>
+                <button class="opt" type="button" role="radio" aria-checked="false" data-mode="ravan" tabindex="-1">RAVAN</button>
+                <button class="opt" type="button" role="radio" aria-checked="false" data-mode="zo" tabindex="-1">Zeroth-order</button>
+                <button class="opt" type="button" role="radio" aria-checked="false" data-mode="fsl" tabindex="-1">FSL-SAGE</button>
+              </div>
+              <p class="arch-note">GPT-2 Medium on SQuAD</p>
+            </div>
+          </div>
+        </div>
+        <div class="xs" id="paradigm-exchange" aria-live="polite" aria-atomic="true">
+          <div class="xs-what">
+            <div class="xs-alt" data-mode-only="pretrain"><p class="xs-name">Pretraining</p><p class="xs-sent">All model parameters are trained and synchronized.</p></div>
+            <div class="xs-alt" data-mode-only="lora"><p class="xs-name">LoRA</p><p class="xs-sent">Only the low-rank adapter matrices are trained and synchronized; the base model stays frozen.</p></div>
+            <div class="xs-alt" data-mode-only="hybrid"><p class="xs-name">Hybrid LoRA</p><p class="xs-sent">Clients update the shared base model together, and each keeps private LoRA adapters that never leave the site.</p></div>
+            <div class="xs-alt" data-mode-only="ravan"><p class="xs-name">RAVAN</p><p class="xs-sent">A multi-headed variant of LoRA: only small trainable heads are trained and synchronized; everything else is frozen and shared once at the start.</p></div>
+            <div class="xs-alt" data-mode-only="zo"><p class="xs-name">Zeroth-order</p><p class="xs-sent">Clients estimate the gradient along a random direction drawn from a shared seed, so no gradient tensors cross the network.</p></div>
+            <div class="xs-alt" data-mode-only="fsl"><p class="xs-name">FSL-SAGE</p><p class="xs-sent">Federated split learning, for clients that cannot hold the full model. The model is split between client and server, and a separate split-learning server works alongside the aggregation server.</p></div>
+          </div>
+          <div class="xs-cell xs-up">
+            <p class="xs-label"><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 13.25V2.75M2.75 5 5 2.75 7.25 5M11 2.75v10.5M8.75 11 11 13.25 13.25 11"/></svg>Exchanged with the server</p>
+            <p class="xs-val" data-mode-only="pretrain">Full-model updates</p>
+            <p class="xs-val" data-mode-only="lora">LoRA matrices A and B</p>
+            <p class="xs-val" data-mode-only="hybrid">Base-model updates</p>
+            <p class="xs-val" data-mode-only="ravan">The trainable heads</p>
+            <p class="xs-val" data-mode-only="zo">A random seed and one scalar per client</p>
+            <p class="xs-val" data-mode-only="fsl">Client-side model updates and split-learning signals</p>
+          </div>
+          <div class="xs-cell xs-lock">
+            <p class="xs-label"><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="7" width="9.5" height="6.75" rx="1.5"/><path d="M5.5 7V5.25a2.5 2.5 0 0 1 5 0V7"/></svg>Stays at the site</p>
+            <p class="xs-val" data-mode-only="pretrain">Training data and optimizer state</p>
+            <p class="xs-val" data-mode-only="lora">Training data</p>
+            <p class="xs-val" data-mode-only="hybrid">Private LoRA adapters and training data</p>
+            <p class="xs-val" data-mode-only="ravan">Training data</p>
+            <p class="xs-val" data-mode-only="zo">Training data</p>
+            <p class="xs-val" data-mode-only="fsl">Raw training data</p>
+          </div>
+        </div>
+        <div class="arch-l1">
+          <p class="eyebrow arch-label">Level 1 · Unified system infrastructure</p>
+          <ul class="arch-tiles">
+            <li><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.25" y="2.25" width="11.5" height="4.75" rx="1.5"/><rect x="2.25" y="9" width="11.5" height="4.75" rx="1.5"/><path d="M5 4.625h.01M5 11.375h.01"/></svg><b>Parameter servers</b> <span>aggregate in the cloud, one or several</span></li>
+            <li><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="4" r="2"/><path d="M5.5 10.5l5-5"/></svg><b>gRPC communication</b> <span>outbound only, through campus firewalls</span></li>
+            <li><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.25 8h11.5M8 1.75v3.75M5.75 3.5 8 5.75l2.25-2.25M8 14.25V10.5M5.75 12.5 8 10.25l2.25 2.25"/></svg><b>Network compression</b> <span>quantization and Huffman coding</span></li>
+            <li><svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 1.75l5.25 2v3.9c0 3.05-2.2 5.35-5.25 6.6-3.05-1.25-5.25-3.55-5.25-6.6v-3.9z"/><path d="m5.6 8.1 1.65 1.65 3.15-3.3"/></svg><b>Fault tolerance</b> <span>a failed client rejoins in about ten seconds</span></li>
+          </ul>
+        </div>
+      </div>
+      <details class="algo-details" id="algorithm">
+        <summary>View the unified training algorithm</summary>
+        <figure class="algo">
+          <div class="algo-wrap"><pre aria-label="Algorithm 1, the meta-algorithm both paradigms share"><span class="ln hl" id="al-1">PS initializes <math><msup><mi>𝜽</mi><mi>𝙿𝚂</mi></msup><mo>←</mo><msub><mi>𝜽</mi><mn>0</mn></msub></math> and extracts the trainable part <math><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup><mo>≔</mo><mrow><mi>𝝓</mi><mrow><mo stretchy="false">(</mo><msup><mi>𝜽</mi><mi>𝙿𝚂</mi></msup><mo stretchy="false">)</mo></mrow></mrow></math><span class="why" data-mode-only="pretrain">pretraining: <math><mi>𝝓</mi><mo>=</mo><mi>𝜽</mi></math></span><span class="why" data-mode-only="lora">LoRA: the adapter matrices</span><span class="why" data-mode-only="hybrid">Hybrid LoRA: the base model</span><span class="why" data-mode-only="ravan">RAVAN: the heads</span><span class="why" data-mode-only="zo">zeroth-order: a seed and a scalar</span><span class="why" data-mode-only="fsl">FSL-SAGE departs from this loop</span></span><span class="ln"><b>repeat</b></span><span class="ln" data-in="1">PS sends <math><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup></math> to every client</span><span class="ln" data-in="1">each client, in parallel:</span><span class="ln" data-in="2">train <math><msup><mi>𝝓</mi><mi>c</mi></msup></math> locally for <math><mi>H</mi></math> steps or <math><mi>T</mi></math> seconds</span><span class="ln hl" id="al-6" data-in="2">send <math><msup><mi>𝜹</mi><mi>c</mi></msup><mo>≔</mo><msup><mi>𝝓</mi><mi>c</mi></msup><mo>−</mo><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup></math> to the PS</span><span class="ln" data-in="2"><b>if interrupted:</b> fetch <math><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup></math> from the PS and continue</span><span class="ln" data-in="1">PS updates <math><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup><mo>←</mo><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup><mo>+</mo><mi>η</mi><mo>⋅</mo><mi>mean</mi><mrow><mo stretchy="false">(</mo><msup><mi>𝜹</mi><mi>c</mi></msup><mo stretchy="false">)</mo></mrow></math> and checkpoints <math><msup><mi>𝜽</mi><mi>𝙿𝚂</mi></msup><mo>=</mo><mrow><mi>𝜽</mi><mrow><mo stretchy="false">(</mo><msup><mi>𝝓</mi><mi>𝙿𝚂</mi></msup><mo stretchy="false">)</mo></mrow></mrow></math></span><span class="ln"><b>until</b> done</span></pre></div>
+          <figcaption>Algorithm 1 of the paper. A training method changes only the highlighted lines: they choose the trainable part.</figcaption>
+        </figure>
+      </details>
+    </div>
+
+    <h3 class="sub-h">The protocol, step by step</h3>
+    <p class="sub-lead">Six steps, after Figure 1 of the paper. Press play, or step through.</p>
+    <div class="walk" id="walk">
+      <div class="walk-stage">
+        <div class="scene-frame">
+<!--@WALK_SVG-->
+        </div>
+        <p class="scroll-hint">scrolls sideways →</p>
+        <div class="stepper" id="walk-stepper">
+          <p class="legend" aria-hidden="true">
+            <span class="k"><span class="sw d">Δ</span>delta up</span>
+            <span class="k"><span class="sw t">Θ</span>model down</span>
+            <span class="k"><span class="sw c">✓</span>control call</span>
+            <span class="k"><span class="sw l"></span>restore path</span>
+          </p>
+          <button class="icon-btn" type="button" id="walk-prev" aria-label="Previous step"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 3h2v10H3zM13 3v10L6 8z"/></svg></button>
+          <button class="icon-btn" type="button" id="walk-play" aria-pressed="false" aria-label="Pause auto-advance"><svg class="ico-pause" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><svg class="ico-play" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 2.5v11l8.5-5.5z"/></svg></button>
+          <button class="icon-btn" type="button" id="walk-next" aria-label="Next step"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11 3h2v10h-2zM3 3v10l7-5z"/></svg></button>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="walk-progress"></span></div>
+        <div class="walk-conditions" role="group" aria-labelledby="walk-cond-title">
+          <p class="eyebrow" id="walk-cond-title">Explore different system conditions</p>
+          <div class="cond">
+            <label class="switch"><input type="checkbox" id="walk-straggler"><span>Introduce a slow client</span></label>
+            <p>A slow GPU would make every site wait. The server aggregates whoever has reported by a timeout; the late client picks up the current model.</p>
+          </div>
+          <div class="cond">
+            <label class="switch"><input type="checkbox" id="walk-multips"><span>Enable multiple parameter servers</span></label>
+            <p>One server becomes a bottleneck as sites spread out. Clients sync with a nearby server, and the servers average with each other.</p>
+          </div>
+          <div class="cond">
+            <label class="switch"><input type="checkbox" id="walk-quant"><span>Enable communication compression</span></label>
+            <p>Updates are large and campus links are slow. Quantizing to 8 bits, then Huffman coding, cuts the bytes on the wire to a quarter or less.</p>
+          </div>
+        </div>
+        <p class="visually-hidden" id="walk-hint" aria-live="polite"></p>
+      </div>
+
+      <div class="walk-panel">
+        <ol class="walk-steps" id="walk-steps" role="tablist" aria-label="Protocol steps" aria-orientation="vertical">
+          <li id="walk-step-1" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-1" aria-controls="walk-svg" aria-selected="true" tabindex="0">
+              <span class="n">1</span><span class="t">Initialize</span>
+              <span class="s">The master client builds the starting model <math><msub><mi mathvariant="normal">Θ</mi><mn>0</mn></msub></math>.</span>
+              <span class="chips"><span class="rpc ctl">NegotiateInitialUpload</span></span>
+            </button>
+          </li>
+          <li id="walk-step-2" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-2" aria-controls="walk-svg" aria-selected="false" tabindex="-1">
+              <span class="n">2</span><span class="t">Upload</span>
+              <span class="s">It streams <math><msub><mi mathvariant="normal">Θ</mi><mn>0</mn></msub></math> to the parameter server, 64 KiB at a time.</span>
+              <span class="chips"><span class="rpc down">ReceiveInitialModel</span></span>
+            </button>
+          </li>
+          <li id="walk-step-3" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-3" aria-controls="walk-svg" aria-selected="false" tabindex="-1">
+              <span class="n">3</span><span class="t">Distribute</span>
+              <span class="s">The server hands <math><msub><mi mathvariant="normal">Θ</mi><mn>0</mn></msub></math> to every other client. Everyone starts identical.</span>
+              <span class="chips"><span class="rpc down">SendInitialModel</span></span>
+            </button>
+          </li>
+          <li id="walk-step-4" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-4" aria-controls="walk-svg" aria-selected="false" tabindex="-1">
+              <span class="n">4</span><span class="t">Synchronize</span>
+              <span class="s">Clients train for a while, push their deltas <math><mi mathvariant="normal">Δ</mi></math> and pull the averaged model back. Faster GPUs simply fit in more steps.</span>
+              <span class="chips"><span class="rpc up">ReceiveGradients</span><span class="rpc down">SendUpdatedParameters</span></span>
+            </button>
+          </li>
+          <li id="walk-step-5" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-5" aria-controls="walk-svg" aria-selected="false" tabindex="-1">
+              <span class="n">5</span><span class="t">Fail</span>
+              <span class="s">A client is preempted or crashes. The others keep training.</span>
+              <span class="chips"><span class="rpc">--restore_from_failure</span></span>
+            </button>
+          </li>
+          <li id="walk-step-6" role="presentation">
+            <button class="walk-item" role="tab" type="button" id="walk-tab-6" aria-controls="walk-svg" aria-selected="false" tabindex="-1">
+              <span class="n">6</span><span class="t">Rejoin</span>
+              <span class="s">The relaunched client fetches the latest model and resumes, typically within ten seconds.</span>
+              <span class="chips"><span class="rpc down">GetLatestModelState</span></span>
+            </button>
+          </li>
+        </ol>
+        <p class="visually-hidden" id="walk-live" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ RESULTS -->
+<section class="section band" id="results" aria-labelledby="results-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Results</p>
+      <h2 id="results-title">It runs across campuses, over the public Internet.</h2>
+      <p>Preliminary deployments with the parameter servers on AWS and each university’s own GPUs, from RTX 3090s to H100s.</p>
+    </div>
+
+    <div class="grid grid-3">
+      <article class="card deploy">
+        <h3>GPT&#8209;2 Medium pretraining</h3>
+        <div class="plate map"><img src="assets/map/fig4a_map_pretrain.svg" alt="Map of the United States with UW–Madison, OSU and UT Austin marked (paper Figure 4a)" width="190" height="154" loading="lazy"></div>
+        <div class="chips"><span class="site-chip" data-site="osu">OSU<span class="gpu">2× H100</span></span><span class="site-chip" data-site="wisc">UW–Madison<span class="gpu">4× RTX 3090</span></span><span class="status">PS on AWS t2.xlarge</span><span class="status">sync every 10 min</span></div>
+        <p>Compared against FedAvg, DiLoCo and FedNova.</p>
+      </article>
+      <article class="card deploy">
+        <h3>Llama-3 1B pretraining</h3>
+        <div class="plate map"><img src="assets/map/llama_map_osu_utaustin.svg" alt="Map of the United States with OSU and UT Austin marked" width="190" height="170" loading="lazy"></div>
+        <div class="chips"><span class="site-chip" data-site="osu">OSU<span class="gpu">2× H100</span></span><span class="site-chip" data-site="utaustin">UT Austin<span class="gpu">4× H100</span></span><span class="status">two PS on AWS r5.2xlarge</span><span class="status">8-bit deltas</span></div>
+        <p>A 47-hour run with two client outages.</p>
+      </article>
+      <article class="card deploy">
+        <h3>GPT&#8209;2 Medium fine&#8209;tuning on SQuAD</h3>
+        <div class="plate map"><img src="assets/map/fig8a_map_hybridlora.svg" alt="Map with UW–Madison, OSU and UT Austin in the United States and an inset of India with IIT Madras (paper Figure 8a)" width="216" height="144" loading="lazy"></div>
+        <div class="chips"><span class="site-chip" data-site="osu">OSU<span class="gpu">1× H100</span></span><span class="site-chip" data-site="wisc">UW–Madison<span class="gpu">1× A100</span></span><span class="site-chip" data-site="utaustin">UT Austin<span class="gpu">1× H100</span></span><span class="site-chip" data-site="iit">IIT Madras<span class="gpu">1× V100</span></span><span class="status">Hybrid LoRA</span><span class="status">FSL-SAGE</span></div>
+        <p>Model updates cross the Internet. The data never does.</p>
+      </article>
+    </div>
+
+    <div class="figs">
+      <figure class="fig-card">
+        <button class="plate" type="button" data-lightbox="assets/fig/gpt-2-loss.svg" data-title="Loss vs wall-clock, GPT-2 Medium" aria-label="Enlarge the figure: loss vs wall-clock, GPT-2 Medium"><img src="assets/fig/gpt-2-loss.svg" alt="Training loss against wall-clock time for FedNova, FedAvg, DiLoCo and ours; DiLoCo diverges near 250 minutes, ours is lowest" loading="lazy" width="169" height="125"><span class="plate-zoom" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.75 2.75h3.5v3.5M13.25 2.75 9 7M6.25 13.25h-3.5v-3.5M2.75 13.25 7 9"/></svg></span></button>
+        <figcaption><b>Faster convergence under heterogeneity</b><span>GPT-2 Medium: GDLT (“Ours”) lowers the training loss faster in wall-clock time than FedAvg, FedNova and DiLoCo. DiLoCo diverges under its recommended hyperparameters.</span></figcaption>
+      </figure>
+      <figure class="fig-card">
+        <button class="plate" type="button" data-lightbox="assets/fig/rec.svg" data-title="Gradient receive latency per site" aria-label="Enlarge the figure: gradient receive latency per site"><img src="assets/fig/rec.svg" alt="Communication latency over a day: OSU near 10 seconds, UW–Madison between about 50 and 230 seconds around a 2-minute reference line" loading="lazy" width="183" height="125"><span class="plate-zoom" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.75 2.75h3.5v3.5M13.25 2.75 9 7M6.25 13.25h-3.5v-3.5M2.75 13.25 7 9"/></svg></span></button>
+        <figcaption><b>Real-world network heterogeneity</b><span>Receiving one gradient update takes about <span class="nowrap">10 s</span> from OSU and one to four minutes from <span class="nowrap">UW–Madison,</span> and it keeps fluctuating. This is why sites synchronize on a timer and compress what they send.</span></figcaption>
+      </figure>
+      <figure class="fig-card">
+        <button class="plate" type="button" data-lightbox="assets/fig/llama-loss.svg" data-title="Loss over 47 hours, Llama-3 1B" aria-label="Enlarge the figure: loss over 47 hours, Llama-3 1B"><img src="assets/fig/llama-loss.svg" alt="Llama3-1B training loss against wall-clock time up to about 2800 minutes, falling from 12 to below 3, with two grey recovery bands" loading="lazy" width="169" height="125"><span class="plate-zoom" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.75 2.75h3.5v3.5M13.25 2.75 9 7M6.25 13.25h-3.5v-3.5M2.75 13.25 7 9"/></svg></span></button>
+        <figcaption><b>Stable training through interruptions</b><span>Llama-3 1B: the loss keeps falling across 47 hours. The grey bands are two client outages, about 1.9 h and 58 min long; the run recovered from both automatically.</span></figcaption>
+      </figure>
+    </div>
+    <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title">
+      <div class="lb-body">
+        <div class="lb-top"><h3 id="lb-title"></h3><button class="icon-btn" type="button" id="lb-close" aria-label="Close">✕</button></div>
+        <div class="plate"><img id="lb-img" src="assets/fig/gpt-2-loss.svg" alt=""></div>
+        <p id="lb-text" hidden></p>
+      </div>
+    </dialog>
+  </div>
+</section>
+
+<!-- ============================================================ TELEMETRY -->
+<section class="section" id="telemetry" aria-labelledby="telemetry-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Telemetry</p>
+      <h2 id="telemetry-title">Watch a run</h2>
+      <p>Every step, sync round and byte is recorded. Replay it like a dashboard, or watch the original recordings.</p>
+    </div>
+    <div class="teaser">
+      <p class="teaser-cap">A recorded run: GPT-2 (124M) pretraining across three sites, three sync rounds in 4 min 22 s. It replays at 20× speed.</p>
+      <div class="teaser-mount" id="teaser-mount" aria-label="Run playback">
+        <div class="teaser-fallback" id="teaser-fallback">
+          <p class="big"><a href="telemetry.html">Run theater</a></p>
+        </div>
+      </div>
+      <div class="btn-row"><a class="btn btn-primary" href="telemetry.html"><svg class="btn-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 2.5v11l9-5.5z"/></svg>Open the run theater</a></div>
+      <div class="recordings">
+        <a class="rec-card" href="telemetry.html#recordings">
+          <span class="poster"><img src="media/demo_pretrain_v2_poster.jpg" alt="" width="1280" height="720" loading="lazy"><span class="play" aria-hidden="true"></span><span class="dur">1:30</span></span>
+          <span class="meta"><b>Pretraining, OSU + UT Austin</b></span>
+        </a>
+        <a class="rec-card" href="telemetry.html#recordings">
+          <span class="poster"><img src="media/demo_finetune_v3_poster.jpg" alt="" width="960" height="544" loading="lazy"><span class="play" aria-hidden="true"></span><span class="dur">5:14</span></span>
+          <span class="meta"><b>Fine-tuning, four campuses</b></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CODE -->
+<section class="section band" id="code" aria-labelledby="code-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Code</p>
+      <h2 id="code-title">Get GDLT</h2>
+      <p>GDLT is one codebase: a client per site, a parameter server, a shared gRPC protocol and codec. Python 3.10 · PyTorch 2.5 · gRPC.</p>
+    </div>
+    <div class="cmd cmd-line"><pre><code>git clone https://github.com/ai-edge-institute/geo-distributed-llm-training</code></pre><button class="copy-btn" type="button">Copy</button></div>
+    <div class="btn-row" style="margin-top:16px">
+      <a class="btn btn-primary" href="https://github.com/ai-edge-institute/geo-distributed-llm-training"><svg class="btn-icon gh" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>GitHub</a>
+    </div>
+    <p class="small muted code-facts">Current release: <code>v1.0.0</code>. License: <a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/LICENSE">Business Source License 1.1</a>, Apache-2.0 four years after each release; free for non-commercial research and teaching, other production use by license (<a href="mailto:ai-edge@osu.edu">ai-edge@osu.edu</a>).</p>
+    <div class="grid grid-2 code-grid">
+      <div id="quickstart">
+        <h3>Quick start</h3>
+        <p class="code-note">A minimal local demonstration: one parameter server and one client on a single machine train a small character-level model on Shakespeare for three sync rounds.</p>
+        <div class="cmds">
+          <div class="cmd"><span class="label">1 · data</span><pre><code>python client/data/shakespeare_char/prepare.py</code></pre><button class="copy-btn" type="button">Copy</button></div>
+          <div class="cmd"><span class="label">2 · parameter server</span><pre><code>CUDA_VISIBLE_DEVICES= python -m server.parameter_server --rpc_master_port 4242 --rpc_num_workers 1 --sync_seconds 60 &amp;</code></pre><button class="copy-btn" type="button">Copy</button></div>
+          <div class="cmd"><span class="label">3 · client</span><pre><code>CUDA_VISIBLE_DEVICES=0 python -m client.main --config client/config/shakespear_char.yaml \
+    --rpc_master_addr localhost --rpc_master_port 4242 --rpc_num_workers 1 --rpc_worker_rank 0 \
+    --sync_mode sync --sync_steps 5 --max_sync_rounds 3 --save_on_sync</code></pre><button class="copy-btn" type="button">Copy</button></div>
+        </div>
+      </div>
+      <div class="code-map" id="map">
+        <h3>Paper ↔ code</h3>
+        <details class="map" open>
+          <summary>Where each part of the paper lives in the code · 12 rows</summary>
+          <div class="map-wrap"><table class="stack">
+            <thead><tr><th>Paper</th><th>Code</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Paper">Fig. 1 ① initialize</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/client/main.py"><code>client/main.py</code></a></td><td data-label="Note">master client bootstraps <math><msub><mi mathvariant="normal">Θ</mi><mn>0</mn></msub></math></td></tr>
+              <tr><td data-label="Paper">Fig. 1 ② ③ initial model</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/client/parameter_client.py"><code>client/parameter_client.py</code></a>, <a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/server/parameter_server.py"><code>server/parameter_server.py</code></a></td><td data-label="Note">64 KiB chunks</td></tr>
+              <tr><td data-label="Paper">Fig. 1 ④ synchronize</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/client/sync_manager.py"><code>client/sync_manager.py</code></a>, <a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/client/tasks/base_task.py"><code>client/tasks/base_task.py</code></a></td><td data-label="Note">cadence H or T</td></tr>
+              <tr><td data-label="Paper">Fig. 1 ⑤ ⑥ fail and rejoin</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/server/parameter_server.py"><code>server/parameter_server.py</code></a></td><td data-label="Note"><code>GetLatestModelState</code></td></tr>
+              <tr><td data-label="Paper">Straggler timeout</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/server/parameter_server.py"><code>server/parameter_server.py</code></a></td><td data-label="Note">late deltas discarded</td></tr>
+              <tr><td data-label="Paper">Several servers</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/server/multi_ps.py"><code>server/multi_ps.py</code></a></td><td data-label="Note">all-reduce over gloo</td></tr>
+              <tr><td data-label="Paper">Compression</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/tree/main/shared/compression"><code>shared/compression/</code></a></td><td data-label="Note">min-max quantization, Huffman</td></tr>
+              <tr><td data-label="Paper">gRPC protocol</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/tree/main/shared/grpc_parameter_server"><code>shared/grpc_parameter_server/</code></a></td><td data-label="Note">one port, client-opened</td></tr>
+              <tr><td data-label="Paper">Alg. 1 <math><mi>𝝓</mi></math>, pretraining</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/client/tasks/pretrain_task.py"><code>client/tasks/pretrain_task.py</code></a></td><td data-label="Note">GPT-2, LLaMA</td></tr>
+              <tr><td data-label="Paper">Alg. 1 <math><mi>𝝓</mi></math>, fine-tuning</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/tree/main/client/tasks/finetune"><code>client/tasks/finetune/</code></a></td><td data-label="Note">LoRA, Hybrid LoRA, RAVAN</td></tr>
+              <tr id="telemetry-contract"><td data-label="Paper">Telemetry</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/blob/main/docs/telemetry.md"><code>docs/telemetry.md</code></a></td><td data-label="Note">contract v2.1</td></tr>
+              <tr><td data-label="Paper">Validation harness</td><td data-label="Code"><a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/tree/main/scripts/dev/equiv"><code>scripts/dev/equiv/</code></a>, <a href="https://github.com/ai-edge-institute/geo-distributed-llm-training/tree/main/tests/golden"><code>tests/golden/</code></a></td><td data-label="Note">goldens, CPU CI</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ROAD -->
+<section class="section" id="road" aria-labelledby="road-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">The road ahead</p>
+      <h2 id="road-title">What is still open</h2>
+      <p>The system is a first step. The paper’s agenda, in one line each:</p>
+    </div>
+    <div class="road">
+      <ol class="agenda">
+        <li><h3>Frontier and multimodal models</h3><p>From one billion parameters to seventy, with experts spread across sites.</p></li>
+        <li><h3>Elastic membership</h3><p>A failed client already rejoins. Still open: sites that join and leave mid-run, with work reassigned and state reconciled over the WAN.</p></li>
+        <li><h3>Adaptive compression</h3><p>Bit-widths and sync frequency chosen from live network measurements.</p></li>
+        <li><h3>Federated alignment</h3><p>RLHF and DPO on preference data that never leaves its owner.</p></li>
+        <li><h3>Privacy, security and trust</h3><p>Differential privacy and aggregation that survives corrupted updates.</p></li>
+        <li><h3>Incentives</h3><p>Rewards for compute, data and bandwidth that are timing-aware, hard to game and cheap to enforce.</p></li>
+        <li><h3>System–algorithm co-design</h3><p>One tuning layer for cadence, compression and the optimizer together.</p></li>
+      </ol>
+      <div class="call">
+        <blockquote cite="https://arxiv.org/abs/2610.32215">
+          <p>We therefore call on the community to treat democratizing LLM training at the edge not merely as a systems optimization problem, but as a broader scientific and societal challenge worthy of sustained, coordinated action.</p>
+        </blockquote>
+        <cite>A call to arms, the paper’s closing section</cite>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CITE -->
+<section class="section band" id="cite" aria-labelledby="cite-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Cite</p>
+      <h2 id="cite-title">Paper and authors</h2>
+    </div>
+    <div class="cite-grid">
+      <div class="paper-ref">
+        <p class="paper-title"><a href="https://arxiv.org/abs/2610.32215">Democratizing LLM Training with the Edge: Challenges, Systems, and the Road Ahead</a></p>
+        <p class="paper-meta">arXiv:2610.32215 · 2026</p>
+        <p class="paper-links"><a href="https://arxiv.org/abs/2610.32215">arXiv abstract</a><a href="https://arxiv.org/pdf/2610.32215">PDF</a></p>
+        <h3 class="eyebrow">Authors</h3>
+        <p class="byline"><span>Ziyue Luo¹,</span> <span>Jiaxuan Cai¹*,</span> <span>Cedric Le Denmat¹*,</span> <span>Srijith Nair¹*,</span> <span>Fatemeh Nourzad¹*,</span> <span>Rohith Krishnan Sudha¹*,</span> <span>Qinhang Wu¹*,</span> <span>Jifan Zhang²*,</span> <span>Sungjae Lee¹,</span> <span>Zhe Li³,</span> <span>Peiwen Qiu¹,</span> <span>Siddharth Shah⁴,</span> <span>Rishabh Sharma²,</span> <span>Sundararajan Srinivasan⁵,</span> <span>Yinglun Xia¹,</span> <span>Xue Zheng¹,</span> <span>Zidong Liu⁶,</span> <span>Bicheng Ying⁷,</span> <span>Kaushik Chowdhury⁵,</span> <span>Gauri Joshi⁴,</span> <span>Yingbin Liang¹,</span> <span>Robert Nowak²,</span> <span>Srinivasan Parthasarathy¹,</span> <span>Saurav Prakash⁸,</span> <span>Balaraman Ravindran⁸,</span> <span>Sanjay Shakkottai⁵,</span> <span>Ness B. Shroff¹,</span> <span>Haibo Yang³,</span> <span>Aylin Yener¹,</span> <span>Jia Liu¹</span></p>
+        <p class="affil-legend">¹The Ohio State University · ²University of Wisconsin–Madison · ³Rochester Institute of Technology · ⁴Carnegie Mellon University · ⁵The University of Texas at Austin · ⁶ComboCurve · ⁷Google · ⁸Indian Institute of Technology Madras</p>
+        <p class="affil-note">* Co-primary authors with equal contribution, listed in alphabetical order.</p>
+      </div>
+      <div class="bibtex">
+        <div class="bibtex-head"><h3 class="eyebrow">BibTeX</h3><button class="copy-btn" type="button">Copy</button></div>
+<pre><code id="bibtex"><span class="bib-l bib-edge">@article{luo2026democratizing,
+</span><span class="bib-l">  title   = {Democratizing {LLM} Training with the Edge: Challenges, Systems, and the Road Ahead},
+</span><span class="bib-l">  author  = {Luo, Ziyue and Cai, Jiaxuan and Le Denmat, Cedric and Nair, Srijith and Nourzad, Fatemeh and Sudha, Rohith Krishnan and Wu, Qinhang and Zhang, Jifan and Lee, Sungjae and Li, Zhe and Qiu, Peiwen and Shah, Siddharth and Sharma, Rishabh and Srinivasan, Sundararajan and Xia, Yinglun and Zheng, Xue and Liu, Zidong and Ying, Bicheng and Chowdhury, Kaushik and Joshi, Gauri and Liang, Yingbin and Nowak, Robert and Parthasarathy, Srinivasan and Prakash, Saurav and Ravindran, Balaraman and Shakkottai, Sanjay and Shroff, Ness B. and Yang, Haibo and Yener, Aylin and Liu, Jia},
+</span><span class="bib-l">  journal = {arXiv preprint arXiv:2610.32215},
+</span><span class="bib-l">  year    = {2026}
+</span><span class="bib-l bib-edge">}</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>Democratizing LLM Training with the Edge · arXiv:2610.32215</span>
+    <a href="https://arxiv.org/abs/2610.32215">Paper</a>
+    <a href="https://github.com/ai-edge-institute/geo-distributed-llm-training">Code</a>
+    <span>Supported in part by NSF Grant 2112471 <a href="https://aiedge.osu.edu/">(AI-EDGE Institute)</a></span>
+  </div>
+</footer>
+</body>
+</html>

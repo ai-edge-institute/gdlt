@@ -1,0 +1,62 @@
+# GitHub Pages deployment of the GDLT site (github-pages edition).
+name: Deploy the site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# one deployment at a time; let a running deployment finish
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Pages serves public repositories
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # base_path is "/<repo>" for a project site and "" for a user site or a custom domain;
+      # base_url is the full public URL. Both feed the build (404.html <base>, sitemap, robots.txt).
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # GDLT_MEDIA_BASE is an optional repository variable (Settings -> Secrets and variables -> Actions ->
+      # Variables): an https URL ending in "/" that serves the two MP4s, e.g. the release that holds them,
+      # https://github.com/<owner>/<repo>/releases/download/media-<yyyy-mm>/. When set, the MP4s are not
+      # deployed to Pages and telemetry.html loads them from there; when unset (empty), they are deployed with the site.
+      - name: Build the github-pages edition
+        run: >
+          node tools/build.mjs
+          --base "${{ steps.pages.outputs.base_path }}/"
+          --canonical "${{ steps.pages.outputs.base_url }}/"
+          --media-base "${{ vars.GDLT_MEDIA_BASE }}"
+
+      - name: Check the build
+        run: node tools/check.mjs build/github-pages
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/github-pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
